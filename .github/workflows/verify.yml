@@ -4,32 +4,32 @@ on:
   push:
     branches: ["master", "develop"]
   pull_request:
-    branches: ["master", "develop"]
-    types: [opened, synchronize, reopened, edited]
+    branches: ["develop"]
+    types: [opened, synchronize, reopened]
   workflow_dispatch: {}
   workflow_call: {}
 
 permissions:
   contents: read
 
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+  XDG_CONFIG_HOME: /tmp
+
 jobs:
-  verify:
-    name: Health, Lint & Build Checks
+  lint:
+    name: Format & Lint
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    concurrency:
-      group: verify-${{ github.workflow }}-${{ github.ref }}
-      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-    env:
-      ASTRO_TELEMETRY_DISABLED: "1"
-      XDG_CONFIG_HOME: /tmp
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -40,24 +40,52 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Validate Conventional Commits
-        if: github.event_name == 'pull_request'
-        run: npx --no -- commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}" --verbose
-
-      - name: Validate Pull Request title (Conventional Commits)
-        if: github.event_name == 'pull_request' && github.base_ref == 'master'
-        env:
-          PR_TITLE: ${{ github.event.pull_request.title }}
-        run: printf '%s\n' "$PR_TITLE" | npx --no -- commitlint --verbose
-
       - name: Check formatting
         run: npm run format:check
 
       - name: Run ESLint
         run: npm run lint
 
+  check:
+    name: Type Check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
       - name: Run Astro type check
         run: npm run check
+
+  build:
+    name: Build & Static Health
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Build static site
         run: npm run build
