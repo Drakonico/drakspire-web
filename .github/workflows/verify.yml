@@ -12,15 +12,16 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   verify:
     name: Health, Lint & Build Checks
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    concurrency:
-      group: verify-${{ github.workflow }}-${{ github.ref }}
-      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     env:
       ASTRO_TELEMETRY_DISABLED: "1"
       XDG_CONFIG_HOME: /tmp

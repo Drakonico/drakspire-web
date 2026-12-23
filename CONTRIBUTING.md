@@ -75,7 +75,7 @@ Preview the next release locally with `make release-dry-run`.
 
 ## CI Workflows
 
-- **[.github/workflows/verify.yml](./.github/workflows/verify.yml)** — Runs on PRs and pushes to `develop`/`master` (and before every release): Conventional Commits check, Prettier (`format:check`), ESLint (`lint`), `astro check`, static `astro build`, and `scripts/health-check.mjs`.
+- **[.github/workflows/verify.yml](./.github/workflows/verify.yml)** — Runs on PRs and pushes to `develop`/`master`: Conventional Commits check, Prettier (`format:check`), ESLint (`lint`), `astro check`, static `astro build`, and `scripts/health-check.mjs`.
 - **[.github/workflows/release.yml](./.github/workflows/release.yml)** — Runs `semantic-release` on pushes to `develop`/`master`, then updates `CHANGELOG.md`, `package.json`, `package-lock.json`, pushes tags, and creates GitHub Releases.
 - **[.github/dependabot.yml](./.github/dependabot.yml)** — Weekly grouped `npm` (minor/patch) and `github-actions` update PRs targeting `develop`.
 
