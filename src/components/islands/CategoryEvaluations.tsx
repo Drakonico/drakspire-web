@@ -1,3 +1,4 @@
+import { interpolate, type LocaleContent } from "../../data/i18n";
 import type {
   CategoryEvaluation,
   CategoryOutcome,
@@ -6,47 +7,21 @@ import type {
 } from "../../lib/types";
 
 interface CategoryEvaluationsProps {
+  content: LocaleContent;
   evaluations: CategoryEvaluation[];
 }
 
-const OUTCOME_META: Record<
-  CategoryOutcome,
-  { label: string; badgeClass: string }
-> = {
-  selected: {
-    label: "Selected",
-    badgeClass: "border-status-emerald/40 bg-tint-emerald text-status-emerald",
-  },
-  quota_exhausted: {
-    label: "Quota exhausted",
-    badgeClass: "border-accent-gold/45 bg-tint-gold text-accent-gold",
-  },
-  no_candidates: {
-    label: "No candidates",
-    badgeClass: "border-border-strong bg-surface-raised text-ink-secondary",
-  },
-  not_evaluated: {
-    label: "Not evaluated",
-    badgeClass: "border-border bg-canvas text-ink-muted",
-  },
+const OUTCOME_BADGE_CLASS: Record<CategoryOutcome, string> = {
+  selected: "border-status-emerald/40 bg-tint-emerald text-status-emerald",
+  quota_exhausted: "border-accent-gold/45 bg-tint-gold text-accent-gold",
+  no_candidates: "border-border-strong bg-surface-raised text-ink-secondary",
+  not_evaluated: "border-border bg-canvas text-ink-muted",
 };
 
-const FILTER_OUTCOME_META: Record<
-  FilterOutcome,
-  { label: string; badgeClass: string }
-> = {
-  selected: {
-    label: "Selected",
-    badgeClass: "border-status-emerald/35 bg-tint-emerald text-status-emerald",
-  },
-  no_candidates: {
-    label: "No candidates",
-    badgeClass: "border-border-strong bg-surface-raised text-ink-secondary",
-  },
-  not_evaluated: {
-    label: "Not evaluated",
-    badgeClass: "border-border bg-surface text-ink-muted",
-  },
+const FILTER_OUTCOME_BADGE_CLASS: Record<FilterOutcome, string> = {
+  selected: "border-status-emerald/35 bg-tint-emerald text-status-emerald",
+  no_candidates: "border-border-strong bg-surface-raised text-ink-secondary",
+  not_evaluated: "border-border bg-surface text-ink-muted",
 };
 
 const QUOTA_STATUS_BADGE_CLASS: Record<StatusCategory, string> = {
@@ -59,11 +34,14 @@ function formatHours(value: number): string {
 }
 
 export default function CategoryEvaluations({
+  content,
   evaluations,
 }: CategoryEvaluationsProps) {
   if (evaluations.length === 0) {
     return null;
   }
+
+  const t = content.evaluations;
 
   return (
     <section
@@ -75,16 +53,15 @@ export default function CategoryEvaluations({
           id="decision-transparency-heading"
           class="font-display text-lg font-semibold text-ink"
         >
-          How this was chosen
+          {t.heading}
         </h2>
-        <p class="text-xs text-ink-muted">
-          Categories and filters evaluated in strict priority order
-        </p>
+        <p class="text-xs text-ink-muted">{t.subtitle}</p>
       </div>
 
       <ol class="space-y-3">
         {evaluations.map((cat, index) => {
-          const meta = OUTCOME_META[cat.outcome];
+          const outcomeClass = OUTCOME_BADGE_CLASS[cat.outcome];
+          const outcomeLabel = t.outcomes[cat.outcome];
           const hasQuota = cat.max_capacity_percent !== null;
           const consumedHours = cat.consumed_hours;
           const limitHours = cat.limit_hours;
@@ -116,24 +93,26 @@ export default function CategoryEvaluations({
                       {cat.category_name}
                     </p>
                     <p class="font-mono text-[11px] text-ink-muted">
-                      {hasQuota
-                        ? `Cap: ${cat.max_capacity_percent}% of team capacity`
-                        : "Unlimited capacity"}
+                      {hasQuota && cat.max_capacity_percent !== null
+                        ? interpolate(t.capLabel, {
+                            percent: cat.max_capacity_percent,
+                          })
+                        : t.unlimited}
                     </p>
                   </div>
                 </div>
 
                 <span
-                  class={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${meta.badgeClass}`}
+                  class={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${outcomeClass}`}
                 >
-                  {meta.label}
+                  {outcomeLabel}
                 </span>
               </div>
 
               {hasQuota && (
                 <div class="mt-3.5">
                   <div class="mb-1.5 flex items-center justify-between font-mono text-xs">
-                    <span class="text-ink-muted">Quota usage</span>
+                    <span class="text-ink-muted">{t.quotaUsage}</span>
                     {hasConsumption &&
                     cat.consumed_hours !== null &&
                     cat.limit_hours !== null ? (
@@ -149,7 +128,9 @@ export default function CategoryEvaluations({
                       </span>
                     ) : cat.limit_hours !== null ? (
                       <span class="text-ink-muted">
-                        Skipped (limit {formatHours(cat.limit_hours)})
+                        {interpolate(t.skippedLimit, {
+                          limit: formatHours(cat.limit_hours),
+                        })}
                       </span>
                     ) : (
                       <span class="text-ink-muted">—</span>
@@ -199,13 +180,18 @@ export default function CategoryEvaluations({
                                   stroke-linejoin="round"
                                 />
                               </svg>
-                              Quota breakdown ({cat.quota_issues.length}{" "}
-                              {cat.quota_issues.length === 1 ? "task" : "tasks"}
-                              )
+                              {interpolate(
+                                cat.quota_issues.length === 1
+                                  ? t.breakdownSummarySingular
+                                  : t.breakdownSummaryPlural,
+                                { count: cat.quota_issues.length },
+                              )}
                             </span>
                             {hasAnyTimeSpent && (
                               <span class="font-mono text-[11px] text-ink-muted">
-                                Time spent: {formatHours(totalTimeSpent)}
+                                {interpolate(t.timeSpentSummary, {
+                                  hours: formatHours(totalTimeSpent),
+                                })}
                               </span>
                             )}
                           </summary>
@@ -214,13 +200,17 @@ export default function CategoryEvaluations({
                             <table class="w-full min-w-[32rem] border-collapse text-left text-xs">
                               <thead>
                                 <tr class="border-b border-border/80 text-[10px] font-medium tracking-wider text-ink-muted uppercase">
-                                  <th class="px-3 py-2 font-medium">Task</th>
-                                  <th class="px-3 py-2 font-medium">Status</th>
-                                  <th class="px-3 py-2 text-right font-medium">
-                                    Quota used
+                                  <th class="px-3 py-2 font-medium">
+                                    {t.colTask}
+                                  </th>
+                                  <th class="px-3 py-2 font-medium">
+                                    {t.colStatus}
                                   </th>
                                   <th class="px-3 py-2 text-right font-medium">
-                                    Time spent
+                                    {t.colQuotaUsed}
+                                  </th>
+                                  <th class="px-3 py-2 text-right font-medium">
+                                    {t.colTimeSpent}
                                   </th>
                                 </tr>
                               </thead>
@@ -283,7 +273,7 @@ export default function CategoryEvaluations({
                                         {formatHours(issue.quota_hours)}
                                         {issue.estimate_is_default && (
                                           <span class="ml-1 font-sans text-[10px] text-ink-muted">
-                                            (default)
+                                            {t.defaultTag}
                                           </span>
                                         )}
                                       </td>
@@ -310,7 +300,7 @@ export default function CategoryEvaluations({
                                     colSpan={2}
                                     class="px-3 py-2 font-sans text-[11px] font-medium text-ink-muted"
                                   >
-                                    Total
+                                    {t.total}
                                   </td>
                                   <td class="px-3 py-2 text-right text-ink">
                                     {cat.consumed_hours !== null
@@ -336,13 +326,16 @@ export default function CategoryEvaluations({
                 <div class="mt-3.5 border-t border-border/70 pt-3">
                   <p class="mb-2 text-[11px] font-medium tracking-wider text-ink-muted uppercase">
                     {cat.filters.length === 1
-                      ? "Filter"
-                      : "Filters (evaluated by priority)"}
+                      ? t.filterLabelSingular
+                      : t.filterLabelPlural}
                   </p>
                   <ol class="space-y-1.5">
                     {cat.filters.map((filter, filterIdx) => {
-                      const filterMeta = filter.outcome
-                        ? FILTER_OUTCOME_META[filter.outcome]
+                      const filterBadgeClass = filter.outcome
+                        ? FILTER_OUTCOME_BADGE_CLASS[filter.outcome]
+                        : null;
+                      const filterLabel = filter.outcome
+                        ? t.filterOutcomes[filter.outcome]
                         : null;
 
                       return (
@@ -378,11 +371,11 @@ export default function CategoryEvaluations({
                             </a>
                           </div>
 
-                          {filterMeta && (
+                          {filterBadgeClass && filterLabel && (
                             <span
-                              class={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${filterMeta.badgeClass}`}
+                              class={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${filterBadgeClass}`}
                             >
-                              {filterMeta.label}
+                              {filterLabel}
                             </span>
                           )}
                         </li>

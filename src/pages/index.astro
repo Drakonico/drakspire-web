@@ -1,18 +1,63 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import RecommendationWorkspace from "../components/islands/RecommendationWorkspace";
+import "../styles/fonts.css";
+import "../styles/global.css";
+import DraklandMark from "../components/DraklandMark.astro";
+import { DEFAULT_LOCALE, LOCALES, LOCALE_META } from "../data/i18n";
 ---
 
-<BaseLayout>
-  <section class="mb-8 max-w-2xl">
-    <h1 class="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-      What should you pick up next?
-    </h1>
-    <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary sm:text-base">
-      Choose your name to see your open work and the single highest-priority
-      task available under the team's active quotas.
-    </p>
-  </section>
-
-  <RecommendationWorkspace client:load />
-</BaseLayout>
+<!doctype html>
+<html lang={DEFAULT_LOCALE}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#090d14" />
+    <meta
+      name="description"
+      content="Drakspire — Read-only Jira Cloud task recommendations by Drakland. Choose English or Español."
+    />
+    <meta http-equiv="refresh" content={`0;url=/${DEFAULT_LOCALE}/`} />
+    {LOCALES.map((loc) => (
+      <link rel="alternate" hreflang={loc} href={`/${loc}/`} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={`/${DEFAULT_LOCALE}/`} />
+    <title>Drakspire — Task Recommendation for Jira | Drakland</title>
+    <script is:inline>
+      (function () {
+        const lang = (navigator.language || "").toLowerCase();
+        const target = lang.indexOf("es") === 0 ? "/es/" : "/en/";
+        window.location.replace(target);
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-screen items-center justify-center bg-canvas px-5 font-sans text-ink antialiased">
+    <main class="w-full max-w-md rounded-xl border border-border bg-surface p-8 text-center">
+      <div class="flex justify-center">
+        <DraklandMark size="lg" idPrefix="picker" />
+      </div>
+      <h1 class="mt-6 font-display text-2xl font-semibold tracking-[-0.02em] text-ink">
+        Drakspire
+      </h1>
+      <p class="mt-2 text-sm text-ink-secondary">
+        by Drakland &mdash; Select your language / Selecciona tu idioma
+      </p>
+      <div class="mt-6 grid grid-cols-2 gap-3">
+        {LOCALES.map((loc) => (
+          <a
+            href={`/${loc}/`}
+            hreflang={loc}
+            class:list={[
+              "rounded-lg px-4 py-2.5 text-sm font-medium transition-colors",
+              loc === DEFAULT_LOCALE
+                ? "bg-accent-cyan text-canvas hover:bg-accent-cyan-hover"
+                : "border border-border-strong bg-surface-raised text-ink hover:border-accent-cyan/60",
+            ]}
+          >
+            {LOCALE_META[loc].nativeName}
+          </a>
+        ))}
+      </div>
+    </main>
+  </body>
+</html>

@@ -6,25 +6,31 @@ import ibmPlexSans400 from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-
 import ibmPlexMono400 from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import { CONTENT, DEFAULT_LOCALE, LOCALES, type Locale } from "../data/i18n";
 
 interface Props {
+  locale?: Locale;
   title?: string;
   description?: string;
 }
 
-const {
-  title = "Drakspire — Task Recommendation for Jira | Drakland",
-  description = "Select your user to get the exact next task recommended from priority-ordered Jira Cloud filters and capacity quotas.",
-} = Astro.props;
+const { locale = DEFAULT_LOCALE, title, description } = Astro.props;
+const content = CONTENT[locale];
+const resolvedTitle = title ?? content.meta.title;
+const resolvedDescription = description ?? content.meta.description;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
+    <title>{resolvedTitle}</title>
+    <meta name="description" content={resolvedDescription} />
+    {LOCALES.map((loc) => (
+      <link rel="alternate" hreflang={loc} href={`/${loc}/`} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={`/${DEFAULT_LOCALE}/`} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link
       rel="preload"
@@ -49,10 +55,10 @@ const {
     />
   </head>
   <body class="flex min-h-screen flex-col bg-canvas text-ink">
-    <Header />
+    <Header locale={locale} />
     <main class="mx-auto w-full max-w-[var(--container-site)] flex-1 px-5 py-10 sm:px-8 sm:py-12">
       <slot />
     </main>
-    <Footer />
+    <Footer locale={locale} />
   </body>
 </html>

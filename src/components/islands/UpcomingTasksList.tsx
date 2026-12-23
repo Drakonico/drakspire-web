@@ -1,6 +1,8 @@
+import { interpolate, type LocaleContent } from "../../data/i18n";
 import type { Recommendation } from "../../lib/types";
 
 interface UpcomingTasksListProps {
+  content: LocaleContent;
   tasks: Recommendation[];
 }
 
@@ -8,11 +10,20 @@ function formatHours(hours: number): string {
   return Number.isInteger(hours) ? `${hours}h` : `${hours.toFixed(1)}h`;
 }
 
-export default function UpcomingTasksList({ tasks }: UpcomingTasksListProps) {
+export default function UpcomingTasksList({
+  content,
+  tasks,
+}: UpcomingTasksListProps) {
   const shown = tasks.slice(0, 5);
   if (shown.length === 0) {
     return null;
   }
+
+  const t = content.upcoming;
+  const countLabel = interpolate(
+    shown.length === 1 ? t.countSingular : t.countPlural,
+    { count: shown.length },
+  );
 
   return (
     <section
@@ -24,12 +35,9 @@ export default function UpcomingTasksList({ tasks }: UpcomingTasksListProps) {
           id="upcoming-tasks-heading"
           class="font-display text-lg font-semibold text-ink"
         >
-          Up next in queue
+          {t.heading}
         </h2>
-        <p class="text-xs text-ink-muted">
-          Next {shown.length} {shown.length === 1 ? "task" : "tasks"} in order
-          right now
-        </p>
+        <p class="text-xs text-ink-muted">{countLabel}</p>
       </div>
 
       <ol class="divide-y divide-border rounded-lg border border-border bg-canvas/50">
@@ -61,7 +69,7 @@ export default function UpcomingTasksList({ tasks }: UpcomingTasksListProps) {
                           : "border-accent-blue/40 bg-tint-blue text-ink-secondary"
                       }`}
                     >
-                      {isAssignedToUser ? "Assigned to you" : "Unassigned"}
+                      {isAssignedToUser ? t.assignedToYou : t.unassigned}
                     </span>
                     <span
                       class={`font-mono text-xs ${
@@ -73,7 +81,7 @@ export default function UpcomingTasksList({ tasks }: UpcomingTasksListProps) {
                       {formatHours(task.estimate_hours)}
                       {task.estimate_is_default && (
                         <span class="ml-1 font-sans text-[11px] font-normal text-accent-gold/90">
-                          (default)
+                          {t.defaultTag}
                         </span>
                       )}
                     </span>
@@ -93,7 +101,7 @@ export default function UpcomingTasksList({ tasks }: UpcomingTasksListProps) {
                             stroke-linejoin="round"
                           />
                         </svg>
-                        Needs refinement
+                        {t.needsRefinement}
                       </span>
                     )}
                     {task.status && (
@@ -118,8 +126,7 @@ export default function UpcomingTasksList({ tasks }: UpcomingTasksListProps) {
 
                   {task.estimate_is_default && (
                     <p class="mt-1 text-xs text-accent-gold">
-                      Using default estimate &mdash; this task has probably not
-                      been refined completely.
+                      {t.refinementWarning}
                     </p>
                   )}
                 </div>
@@ -131,7 +138,7 @@ export default function UpcomingTasksList({ tasks }: UpcomingTasksListProps) {
                 rel="noopener noreferrer"
                 class="inline-flex shrink-0 items-center gap-1.5 self-start rounded-md border border-border-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:border-accent-cyan/60 hover:text-ink sm:self-center"
               >
-                Open
+                {t.open}
                 <svg
                   class="h-3.5 w-3.5"
                   viewBox="0 0 20 20"

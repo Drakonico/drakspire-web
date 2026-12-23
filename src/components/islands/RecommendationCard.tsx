@@ -1,6 +1,8 @@
+import { interpolate, type LocaleContent } from "../../data/i18n";
 import type { Recommendation } from "../../lib/types";
 
 interface RecommendationCardProps {
+  content: LocaleContent;
   recommendation: Recommendation;
 }
 
@@ -9,10 +11,12 @@ function formatHours(hours: number): string {
 }
 
 export default function RecommendationCard({
+  content,
   recommendation,
 }: RecommendationCardProps) {
   const isAssignedToUser =
     recommendation.assignment_status === "assigned_to_user";
+  const t = content.recommendation;
 
   return (
     <article
@@ -31,7 +35,7 @@ export default function RecommendationCard({
                 : "border-accent-blue/45 bg-tint-blue text-ink-secondary"
             }`}
           >
-            {isAssignedToUser ? "Already assigned to you" : "Unassigned"}
+            {isAssignedToUser ? t.assignedToYou : t.unassigned}
           </span>
           {recommendation.estimate_is_default && (
             <span class="inline-flex items-center gap-1.5 rounded-full border border-accent-gold/45 bg-tint-gold px-3 py-1 text-xs font-medium text-accent-gold">
@@ -49,13 +53,13 @@ export default function RecommendationCard({
                   stroke-linejoin="round"
                 />
               </svg>
-              Needs refinement
+              {t.needsRefinement}
             </span>
           )}
         </div>
 
         <span class="font-mono text-xs tracking-wide text-ink-muted uppercase">
-          Recommended next task
+          {t.label}
         </span>
       </div>
 
@@ -77,7 +81,7 @@ export default function RecommendationCard({
       <dl class="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-5 sm:grid-cols-4">
         <div>
           <dt class="text-[11px] font-medium tracking-wider text-ink-muted uppercase">
-            Estimate
+            {t.estimate}
           </dt>
           <dd
             class={`mt-1 flex flex-wrap items-baseline gap-1.5 font-mono text-sm font-medium ${
@@ -89,7 +93,7 @@ export default function RecommendationCard({
             <span>{formatHours(recommendation.estimate_hours)}</span>
             {recommendation.estimate_is_default && (
               <span class="font-sans text-[11px] font-normal text-accent-gold/90">
-                (default)
+                {t.defaultTag}
               </span>
             )}
           </dd>
@@ -97,14 +101,14 @@ export default function RecommendationCard({
 
         <div>
           <dt class="text-[11px] font-medium tracking-wider text-ink-muted uppercase">
-            Status
+            {t.status}
           </dt>
           <dd class="mt-1 text-sm text-ink">{recommendation.status || "—"}</dd>
         </div>
 
         <div>
           <dt class="text-[11px] font-medium tracking-wider text-ink-muted uppercase">
-            Priority
+            {t.priority}
           </dt>
           <dd class="mt-1 text-sm text-ink">
             {recommendation.priority || "—"}
@@ -113,7 +117,7 @@ export default function RecommendationCard({
 
         <div>
           <dt class="text-[11px] font-medium tracking-wider text-ink-muted uppercase">
-            Type
+            {t.type}
           </dt>
           <dd class="mt-1 text-sm text-ink">
             {recommendation.issue_type || "—"}
@@ -141,20 +145,17 @@ export default function RecommendationCard({
             />
           </svg>
           <p class="leading-relaxed">
-            No original estimate set in Jira (using default{" "}
+            {t.refinementNoteBefore}
             <span class="font-mono font-medium">
               {formatHours(recommendation.estimate_hours)}
             </span>
-            ). This task has probably not been refined completely &mdash; verify
-            scope and estimate before picking it up.
+            {t.refinementNoteAfter}
           </p>
         </div>
       )}
 
       <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
-        <p class="text-xs text-ink-muted">
-          Picked strictly from the saved Jira filter order.
-        </p>
+        <p class="text-xs text-ink-muted">{t.orderFootnote}</p>
 
         <a
           href={recommendation.url}
@@ -162,7 +163,7 @@ export default function RecommendationCard({
           rel="noopener noreferrer"
           class="inline-flex items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 py-2.5 text-sm font-semibold text-canvas transition-colors hover:bg-accent-cyan-hover"
         >
-          Open {recommendation.key} in Jira
+          {interpolate(t.openKeyInJira, { key: recommendation.key })}
           <svg
             class="h-4 w-4"
             viewBox="0 0 20 20"
