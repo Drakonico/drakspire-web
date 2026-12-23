@@ -75,8 +75,8 @@ Preview the next release locally with `make release-dry-run`.
 
 ## CI Workflows
 
-- **[.github/workflows/verify.yml](./.github/workflows/verify.yml)** — Runs on PRs to `develop`/`master` (and before every release): Conventional Commits check, Prettier (`format:check`), ESLint (`lint`), `astro check`, static `astro build`, and `scripts/health-check.mjs`.
-- **[.github/workflows/release.yml](./.github/workflows/release.yml)** — Runs `verify.yml` on pushes to `develop`/`master`, then runs `semantic-release` to update `CHANGELOG.md`, `package.json`, `package-lock.json`, push tags, and create GitHub Releases. (No GitHub Pages deployment workflow is configured.)
+- **[.github/workflows/verify.yml](./.github/workflows/verify.yml)** — Runs on PRs and pushes to `develop`/`master` (and before every release): Conventional Commits check, Prettier (`format:check`), ESLint (`lint`), `astro check`, static `astro build`, and `scripts/health-check.mjs`.
+- **[.github/workflows/release.yml](./.github/workflows/release.yml)** — Runs `semantic-release` on pushes to `develop`/`master`, then updates `CHANGELOG.md`, `package.json`, `package-lock.json`, pushes tags, and creates GitHub Releases.
 - **[.github/dependabot.yml](./.github/dependabot.yml)** — Weekly grouped `npm` (minor/patch) and `github-actions` update PRs targeting `develop`.
 
 ## Pull Request Checklist

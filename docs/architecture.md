@@ -50,7 +50,7 @@ Browser
 | File         | Responsibility                                                                                                                                                         |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `api.ts`     | Typed `fetch` wrapper for `/api/members` and `/api/recommendation`, normalizing network/CORS failures to `BACKEND_UNREACHABLE` and backend errors to `ApiClientError`. |
-| `storage.ts` | Safe `localStorage` wrapper for `drakspire_selected_account_id` (handles privacy mode / storage errors silently).                                                    |
+| `storage.ts` | Safe `localStorage` wrapper for `drakspire_selected_account_id` (handles privacy mode / storage errors silently).                                                      |
 | `types.ts`   | TypeScript interfaces mirroring the Go backend JSON contract (`MembersResponse`, `RecommendationResponse`, `CategoryEvaluation`, `ApiErrorEnvelope`).                  |
 
 ## Styling, Fonts & Static Invariants
