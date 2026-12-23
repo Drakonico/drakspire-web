@@ -1,23 +1,35 @@
+import { interpolate, type LocaleContent } from "../../data/i18n";
+import { getApiBaseUrl } from "../../lib/api";
 import type { ApiClientError } from "../../lib/types";
 
 interface ErrorBannerProps {
+  content: LocaleContent;
   error: ApiClientError;
   onRetry: () => void;
 }
 
-const ERROR_TITLES: Record<string, string> = {
-  BACKEND_UNREACHABLE: "Backend unreachable",
-  JIRA_AUTH_FAILED: "Jira authentication failed",
-  JIRA_FILTER_FORBIDDEN: "Jira filter permission error",
-  JIRA_FILTER_NOT_FOUND: "Jira filter not found",
-  JIRA_INVALID_QUERY: "Invalid Jira query",
-  JIRA_UPSTREAM_ERROR: "Jira Cloud error",
-  INVALID_PARAMETER: "Invalid request",
-};
-
-export default function ErrorBanner({ error, onRetry }: ErrorBannerProps) {
-  const title = ERROR_TITLES[error.code] ?? "Something went wrong";
+export default function ErrorBanner({
+  content,
+  error,
+  onRetry,
+}: ErrorBannerProps) {
+  const t = content.errors;
+  const title = t.titles[error.code] ?? t.fallbackTitle;
   const jiraMessages = error.details?.jira_messages ?? [];
+
+  let displayMessage = error.message;
+  if (error.code === "BACKEND_UNREACHABLE") {
+    const origin =
+      typeof window !== "undefined" ? window.location.origin : t.thisOrigin;
+    displayMessage = interpolate(t.backendUnreachable, {
+      baseUrl: getApiBaseUrl(),
+      origin,
+    });
+  } else if (error.code === "HTTP_ERROR" && error.status !== undefined) {
+    displayMessage = interpolate(t.httpError, { status: error.status });
+  } else if (error.code === "INVALID_RESPONSE") {
+    displayMessage = t.invalidResponse;
+  }
 
   return (
     <div
@@ -43,11 +55,11 @@ export default function ErrorBanner({ error, onRetry }: ErrorBannerProps) {
               {title}
             </h2>
             <p class="text-sm leading-relaxed text-ink-secondary">
-              {error.message}
+              {displayMessage}
             </p>
             {(error.details?.filter_id || error.details?.filter_name) && (
               <p class="font-mono text-xs text-ink-muted">
-                Filter:{" "}
+                {t.filterLabel}{" "}
                 {error.details.filter_name
                   ? `${error.details.filter_name} `
                   : ""}
@@ -62,7 +74,7 @@ export default function ErrorBanner({ error, onRetry }: ErrorBannerProps) {
               </ul>
             )}
             <p class="pt-1 font-mono text-[11px] tracking-wide text-ink-muted uppercase">
-              Code: {error.code}
+              {t.codeLabel} {error.code}
             </p>
           </div>
         </div>
@@ -72,7 +84,7 @@ export default function ErrorBanner({ error, onRetry }: ErrorBannerProps) {
           onClick={onRetry}
           class="inline-flex shrink-0 items-center justify-center rounded-lg border border-status-rose/50 bg-surface px-4 py-2 text-xs font-medium text-ink transition-colors hover:bg-surface-raised"
         >
-          Try again
+          {t.tryAgain}
         </button>
       </div>
     </div>

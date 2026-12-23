@@ -1,6 +1,8 @@
+import type { LocaleContent } from "../../data/i18n";
 import type { Member } from "../../lib/types";
 
 interface MemberSelectorProps {
+  content: LocaleContent;
   members: Member[];
   selectedAccountId: string;
   loadingMembers: boolean;
@@ -10,6 +12,7 @@ interface MemberSelectorProps {
 }
 
 export default function MemberSelector({
+  content,
   members,
   selectedAccountId,
   loadingMembers,
@@ -22,7 +25,7 @@ export default function MemberSelector({
 
   return (
     <section
-      aria-label="Engineer selection"
+      aria-label={content.a11y.engineerSelection}
       class="rounded-xl border border-border bg-surface p-5 sm:p-6"
     >
       <div class="flex flex-col gap-4 sm:flex-row sm:items-end">
@@ -31,7 +34,7 @@ export default function MemberSelector({
             htmlFor="engineer-select"
             class="mb-2 block text-xs font-medium tracking-wider text-ink-secondary uppercase"
           >
-            Engineer
+            {content.selector.label}
           </label>
           <div class="relative">
             <select
@@ -41,14 +44,16 @@ export default function MemberSelector({
               onChange={(e) => onSelect(e.currentTarget.value)}
               class="w-full appearance-none rounded-lg border border-border-strong bg-canvas px-4 py-2.5 pr-10 text-sm text-ink transition-colors hover:border-accent-cyan/60 focus:border-accent-cyan focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {loadingMembers && <option value="">Loading engineers...</option>}
+              {loadingMembers && (
+                <option value="">{content.selector.loading}</option>
+              )}
               {!loadingMembers && members.length === 0 && (
-                <option value="">No team members available</option>
+                <option value="">{content.selector.empty}</option>
               )}
               {!loadingMembers &&
                 members.length > 0 &&
                 selectedAccountId === "" && (
-                  <option value="">Select your name...</option>
+                  <option value="">{content.selector.placeholder}</option>
                 )}
               {members.map((member) => (
                 <option key={member.account_id} value={member.account_id}>
@@ -98,7 +103,9 @@ export default function MemberSelector({
               stroke-linejoin="round"
             />
           </svg>
-          {loadingRecommendation ? "Checking Jira..." : "Refresh"}
+          {loadingRecommendation
+            ? content.selector.refreshing
+            : content.selector.refresh}
         </button>
       </div>
     </section>

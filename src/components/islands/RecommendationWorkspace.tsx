@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { CONTENT, DEFAULT_LOCALE, type Locale } from "../../data/i18n";
 import { fetchMembers, fetchRecommendation } from "../../lib/api";
 import { getSavedAccountId, setSavedAccountId } from "../../lib/storage";
 import {
@@ -14,7 +15,14 @@ import MemberSelector from "./MemberSelector";
 import RecommendationCard from "./RecommendationCard";
 import UpcomingTasksList from "./UpcomingTasksList";
 
-export default function RecommendationWorkspace() {
+interface RecommendationWorkspaceProps {
+  locale?: Locale;
+}
+
+export default function RecommendationWorkspace({
+  locale = DEFAULT_LOCALE,
+}: RecommendationWorkspaceProps) {
+  const content = CONTENT[locale];
   const [members, setMembers] = useState<Member[]>([]);
   const [selectedAccountId, setSelectedAccountId] = useState("");
   const [loadingMembers, setLoadingMembers] = useState(true);
@@ -24,41 +32,44 @@ export default function RecommendationWorkspace() {
 
   const recAbortRef = useRef<AbortController | null>(null);
 
-  const loadRecommendation = useCallback(async (accountId: string) => {
-    if (!accountId) {
-      setData(null);
-      return;
-    }
-
-    recAbortRef.current?.abort();
-    const controller = new AbortController();
-    recAbortRef.current = controller;
-
-    setLoadingRecommendation(true);
-    setError(null);
-
-    try {
-      const result = await fetchRecommendation(accountId, controller.signal);
-      setData(result);
-    } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") {
+  const loadRecommendation = useCallback(
+    async (accountId: string) => {
+      if (!accountId) {
+        setData(null);
         return;
       }
-      setData(null);
-      setError(
-        err instanceof ApiClientError
-          ? err
-          : new ApiClientError(
-              "UNKNOWN_ERROR",
-              "Could not load the task recommendation.",
-            ),
-      );
-    } finally {
-      if (recAbortRef.current === controller) {
-        setLoadingRecommendation(false);
+
+      recAbortRef.current?.abort();
+      const controller = new AbortController();
+      recAbortRef.current = controller;
+
+      setLoadingRecommendation(true);
+      setError(null);
+
+      try {
+        const result = await fetchRecommendation(accountId, controller.signal);
+        setData(result);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+        setData(null);
+        setError(
+          err instanceof ApiClientError
+            ? err
+            : new ApiClientError(
+                "UNKNOWN_ERROR",
+                content.workspace.unknownRecommendationError,
+              ),
+        );
+      } finally {
+        if (recAbortRef.current === controller) {
+          setLoadingRecommendation(false);
+        }
       }
-    }
-  }, []);
+    },
+    [content.workspace.unknownRecommendationError],
+  );
 
   const loadMembers = useCallback(async () => {
     setLoadingMembers(true);
@@ -91,13 +102,13 @@ export default function RecommendationWorkspace() {
           ? err
           : new ApiClientError(
               "UNKNOWN_ERROR",
-              "Could not load the list of team members.",
+              content.workspace.unknownMembersError,
             ),
       );
     } finally {
       setLoadingMembers(false);
     }
-  }, [loadRecommendation]);
+  }, [content.workspace.unknownMembersError, loadRecommendation]);
 
   useEffect(() => {
     void loadMembers();
@@ -131,6 +142,7 @@ export default function RecommendationWorkspace() {
   return (
     <div class="space-y-6">
       <MemberSelector
+        content={content}
         members={members}
         selectedAccountId={selectedAccountId}
         loadingMembers={loadingMembers}
@@ -140,7 +152,9 @@ export default function RecommendationWorkspace() {
       />
 
       <div aria-live="polite" class="space-y-6">
-        {error && <ErrorBanner error={error} onRetry={handleRetry} />}
+        {error && (
+          <ErrorBanner content={content} error={error} onRetry={handleRetry} />
+        )}
 
         {!error && loadingRecommendation && (
           <div
@@ -151,25 +165,37 @@ export default function RecommendationWorkspace() {
             <div class="mt-4 h-7 w-3/4 animate-pulse rounded bg-surface-raised" />
             <div class="mt-3 h-4 w-1/2 animate-pulse rounded bg-surface-raised" />
             <p class="mt-5 font-mono text-xs text-ink-muted">
-              Evaluating priority categories and quotas in Jira...
+              {content.workspace.evaluating}
             </p>
           </div>
         )}
 
         {!error && !loadingRecommendation && data && (
           <>
-            <ActiveTasksBanner tasks={data.active_tasks} />
+            <ActiveTasksBanner content={content} tasks={data.active_tasks} />
 
             {data.status === "recommended" && data.recommendation ? (
               <>
-                <RecommendationCard recommendation={data.recommendation} />
-                <UpcomingTasksList tasks={data.upcoming_tasks ?? []} />
+                <RecommendationCard
+                  content={content}
+                  recommendation={data.recommendation}
+                />
+                <UpcomingTasksList
+                  content={content}
+                  tasks={data.upcoming_tasks ?? []}
+                />
               </>
             ) : (
-              <EmptyBacklogState evaluations={data.category_evaluations} />
+              <EmptyBacklogState
+                content={content}
+                evaluations={data.category_evaluations}
+              />
             )}
 
-            <CategoryEvaluations evaluations={data.category_evaluations} />
+            <CategoryEvaluations
+              content={content}
+              evaluations={data.category_evaluations}
+            />
           </>
         )}
 
@@ -179,19 +205,19 @@ export default function RecommendationWorkspace() {
           !data &&
           members.length === 0 && (
             <div class="rounded-xl border border-border bg-surface p-6 text-sm text-ink-secondary">
-              No engineers were returned by the backend. Configure{" "}
+              {content.workspace.noMembersBefore}
               <code class="rounded bg-canvas px-1.5 py-0.5 font-mono text-xs text-ink">
                 team.jira_group_id
-              </code>{" "}
-              or{" "}
+              </code>
+              {content.workspace.noMembersMiddle}
               <code class="rounded bg-canvas px-1.5 py-0.5 font-mono text-xs text-ink">
                 team.members
-              </code>{" "}
-              in{" "}
+              </code>
+              {content.workspace.noMembersAfter}
               <code class="rounded bg-canvas px-1.5 py-0.5 font-mono text-xs text-ink">
                 config.yaml
               </code>
-              .
+              {content.workspace.noMembersEnd}
             </div>
           )}
       </div>

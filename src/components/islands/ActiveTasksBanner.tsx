@@ -1,13 +1,25 @@
+import { interpolate, type LocaleContent } from "../../data/i18n";
 import type { ActiveTask } from "../../lib/types";
 
 interface ActiveTasksBannerProps {
+  content: LocaleContent;
   tasks: ActiveTask[];
 }
 
-export default function ActiveTasksBanner({ tasks }: ActiveTasksBannerProps) {
+export default function ActiveTasksBanner({
+  content,
+  tasks,
+}: ActiveTasksBannerProps) {
   if (tasks.length === 0) {
     return null;
   }
+
+  const heading = interpolate(
+    tasks.length === 1
+      ? content.activeTasks.headingSingular
+      : content.activeTasks.headingPlural,
+    { count: tasks.length },
+  );
 
   return (
     <section
@@ -34,18 +46,16 @@ export default function ActiveTasksBanner({ tasks }: ActiveTasksBannerProps) {
             id="active-wip-heading"
             class="font-display text-base font-semibold text-ink"
           >
-            You already have {tasks.length}{" "}
-            {tasks.length === 1 ? "task" : "tasks"} in progress
+            {heading}
           </h2>
         </div>
         <span class="font-mono text-xs text-accent-gold">
-          Active WIP across all categories
+          {content.activeTasks.scopeBadge}
         </span>
       </div>
 
       <p class="mt-1.5 text-sm text-ink-secondary">
-        Consider wrapping up or handing off open work before starting something
-        new.
+        {content.activeTasks.hint}
       </p>
 
       <ul class="mt-4 divide-y divide-accent-gold/20 rounded-lg border border-accent-gold/25 bg-surface/70">
@@ -67,7 +77,7 @@ export default function ActiveTasksBanner({ tasks }: ActiveTasksBannerProps) {
                       : ""}
                   </span>
                 )}
-                <span class="rounded border border-border-strong bg-surface-raised px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
+                <span class="rounded border border-accent-blue/50 bg-tint-blue px-2 py-0.5 text-[11px] font-medium text-accent-cyan">
                   {task.status}
                 </span>
                 {task.priority && (
@@ -83,7 +93,7 @@ export default function ActiveTasksBanner({ tasks }: ActiveTasksBannerProps) {
               rel="noopener noreferrer"
               class="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-accent-gold/40 bg-canvas/80 px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent-gold hover:text-accent-gold"
             >
-              Open in Jira
+              {content.activeTasks.openInJira}
               <svg
                 class="h-3.5 w-3.5"
                 viewBox="0 0 20 20"

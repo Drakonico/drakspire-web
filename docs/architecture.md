@@ -1,6 +1,6 @@
 # Architecture
 
-This frontend is a strictly **static** Astro 7 + Tailwind CSS v4 + Preact Islands application (`output: "static"`). It has no server runtime and never contacts Jira Cloud directly—all data comes from the companion Go recommendation API via `PUBLIC_API_BASE_URL`.
+This frontend is a strictly **static** Astro 7 + Tailwind CSS v4 + Preact Islands application (`output: "static"`). It has no server runtime and never contacts Jira Cloud directly—all data comes from the companion Go recommendation API configured at build time via `DRAKSPIRE_API_URL` (`astro:env/client` schema in `astro.config.mjs`).
 
 For the backend's OpenAPI 3.1 contract, see `../backend/docs/openapi.yaml` (in the companion backend repository).
 
@@ -13,8 +13,8 @@ Browser
   │
   └── RecommendationWorkspace.tsx (Preact Client Island)
         ├── localStorage["drakspire_selected_account_id"]
-        ├── GET {PUBLIC_API_BASE_URL}/api/members
-        └── GET {PUBLIC_API_BASE_URL}/api/recommendation?accountId=<id>
+        ├── GET {DRAKSPIRE_API_URL}/api/members
+        └── GET {DRAKSPIRE_API_URL}/api/recommendation?accountId=<id>
               │
               ▼
          Go Backend API ──(read-only REST v3)──▶ Jira Cloud
@@ -24,13 +24,17 @@ Browser
 
 ### Static Shell (Zero Client JavaScript)
 
-| File                                | Responsibility                                                                       |
-| ----------------------------------- | ------------------------------------------------------------------------------------ |
-| `src/layouts/BaseLayout.astro`      | Document `<head>`, font loading, dark-only page chrome, and shared layout structure. |
-| `src/components/Header.astro`       | Top header with brand emblem and title.                                              |
-| `src/components/Footer.astro`       | Footer with hairline divider and project notice.                                     |
-| `src/components/DraklandMark.astro` | Pure inline SVG emblem.                                                              |
-| `src/pages/index.astro`             | Main static route mounting the single interactive Preact island.                     |
+| File                                 | Responsibility                                                                                                    |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `src/data/i18n.ts`                   | Typed locale configuration (`LOCALES`, `DEFAULT_LOCALE`, `LOCALE_META`), `CONTENT` dictionary, and `interpolate`. |
+| `src/layouts/BaseLayout.astro`       | Document `<head>`, `<html lang>`, `hreflang` links, font loading, dark-only page chrome, and shared structure.    |
+| `src/components/Header.astro`        | Top header with brand emblem, read-only badge, and pill-style `EN \| ES` language switcher.                       |
+| `src/components/Footer.astro`        | Footer with hairline divider and localized project notice.                                                        |
+| `src/components/DraklandMark.astro`  | Pure inline SVG emblem.                                                                                           |
+| `src/components/WorkspacePage.astro` | Shared localized workspace shell mounting `RecommendationWorkspace` with the selected `locale`.                   |
+| `src/pages/index.astro`              | Root redirect page detecting `navigator.language` with a static fallback language picker (`/en/` and `/es/`).     |
+| `src/pages/en/index.astro`           | English static workspace route (`/en/`).                                                                          |
+| `src/pages/es/index.astro`           | Spanish static workspace route (`/es/`).                                                                          |
 
 ### Interactive Client Island (`src/components/islands/`)
 
@@ -59,6 +63,18 @@ Browser
 - **Typography:** Self-hosted `.woff2` fonts (`Space Grotesk`, `IBM Plex Sans`, `IBM Plex Mono`) configured in `src/styles/fonts.css` with `font-display: block`.
 - **Assets:** Pure SVG emblems and `public/favicon.svg` (no raster icons).
 - **Motion & Accessibility:** Animations and transitions respect `prefers-reduced-motion: reduce`; all external links with `target="_blank"` include `rel="noopener noreferrer"`.
+
+## Internationalization (i18n)
+
+Static localization uses Astro's built-in i18n routing (`prefixDefaultLocale: true`, `redirectToDefaultLocale: false`) with English (`en`) as default and Spanish (`es`) alongside it. All UI copy lives in `src/data/i18n.ts`; backend data (Jira summaries, filter names, statuses, and Jira API error messages) is displayed verbatim.
+
+To add a new locale (for example, `fr`):
+
+1. Add `"fr"` to `i18n.locales` in `astro.config.mjs`.
+2. Add `"fr"` to `LOCALES`, `LOCALE_META`, and `CONTENT` in `src/data/i18n.ts` (TypeScript enforces completeness against `LocaleContent`).
+3. Create `src/pages/fr/index.astro` rendering `<WorkspacePage locale="fr" />`.
+4. Update the redirect check in `src/pages/index.astro` if you want automatic browser-language detection for it.
+5. Add `"fr/index.html"` to `REQUIRED_FILES` and `CONTENT_ROUTES` in `scripts/health-check.mjs`.
 
 ## Build-Time Verification (`scripts/health-check.mjs`)
 

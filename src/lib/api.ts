@@ -1,3 +1,4 @@
+import { DRAKSPIRE_API_URL } from "astro:env/client";
 import {
   ApiClientError,
   type ApiErrorEnvelope,
@@ -5,14 +6,8 @@ import {
   type RecommendationResponse,
 } from "./types";
 
-const DEFAULT_API_BASE_URL = "http://localhost:8080";
-
 export function getApiBaseUrl(): string {
-  const configured = import.meta.env.PUBLIC_API_BASE_URL;
-  if (typeof configured === "string" && configured.trim().length > 0) {
-    return configured.trim().replace(/\/+$/, "");
-  }
-  return DEFAULT_API_BASE_URL;
+  return DRAKSPIRE_API_URL.trim().replace(/\/+$/, "");
 }
 
 async function requestJson<T>(path: string, signal?: AbortSignal): Promise<T> {

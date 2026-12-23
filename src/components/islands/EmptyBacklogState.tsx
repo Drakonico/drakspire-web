@@ -1,15 +1,19 @@
+import type { LocaleContent } from "../../data/i18n";
 import type { CategoryEvaluation } from "../../lib/types";
 
 interface EmptyBacklogStateProps {
+  content: LocaleContent;
   evaluations: CategoryEvaluation[];
 }
 
 export default function EmptyBacklogState({
+  content,
   evaluations,
 }: EmptyBacklogStateProps) {
   const exhaustedCategories = evaluations.filter(
     (item) => item.outcome === "quota_exhausted",
   );
+  const t = content.emptyBacklog;
 
   return (
     <section
@@ -33,18 +37,15 @@ export default function EmptyBacklogState({
             id="empty-backlog-heading"
             class="font-display text-xl font-semibold text-ink"
           >
-            No eligible tasks found
+            {t.heading}
           </h2>
           <p class="max-w-xl text-sm leading-relaxed text-ink-secondary">
-            Every eligible category was checked and no unassigned or
-            self-assigned tasks are waiting in the configured ready statuses.
+            {t.body}
           </p>
 
           {exhaustedCategories.length > 0 && (
             <div class="mt-3 rounded-lg border border-accent-gold/30 bg-tint-gold p-3.5 text-sm text-ink-secondary">
-              <p class="font-medium text-ink">
-                Skipped due to exhausted capacity quota:
-              </p>
+              <p class="font-medium text-ink">{t.skippedHeading}</p>
               <ul class="mt-1.5 list-disc space-y-1 pl-5">
                 {exhaustedCategories.map((cat) => (
                   <li key={cat.category_id}>
@@ -59,10 +60,7 @@ export default function EmptyBacklogState({
                   </li>
                 ))}
               </ul>
-              <p class="mt-2 text-xs text-ink-muted">
-                Quota-exhausted categories are never fallen back to when other
-                queues are empty.
-              </p>
+              <p class="mt-2 text-xs text-ink-muted">{t.skippedFootnote}</p>
             </div>
           )}
         </div>

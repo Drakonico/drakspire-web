@@ -1,0 +1,25 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import RecommendationWorkspace from "./islands/RecommendationWorkspace";
+import { CONTENT, type Locale } from "../data/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const content = CONTENT[locale];
+---
+
+<BaseLayout locale={locale}>
+  <section class="mb-8 max-w-2xl">
+    <h1 class="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+      {content.page.heading}
+    </h1>
+    <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary sm:text-base">
+      {content.page.lead}
+    </p>
+  </section>
+
+  <RecommendationWorkspace client:load locale={locale} />
+</BaseLayout>

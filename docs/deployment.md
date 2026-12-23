@@ -4,21 +4,101 @@ This guide is for operators and team leads building and hosting the static web a
 
 ## Important Build-Time Behavior
 
-Because this site builds with Astro `output: "static"`, **`PUBLIC_API_BASE_URL` is baked into the JavaScript bundle at build time** (`npm run build`). Setting it as a runtime environment variable on Nginx or a container serving `./dist/` has **no effect**.
+Because this site builds with Astro `output: "static"`, **`DRAKSPIRE_API_URL` is validated and baked into the JavaScript bundle at build time** (`astro:env/client` schema in `astro.config.mjs`). Setting it as a runtime environment variable on Nginx or a container serving `./dist/` has **no effect**.
+
+> **Note on private deployments:** The URL value is embedded in browser JavaScript (so never put secrets or tokens in it), but **Drakspire API itself does not need to be publicly exposed on the internet**—it can live strictly on your corporate VPN, internal network, or behind an authenticating reverse proxy.
 
 Rebuild `./dist/` whenever the backend API URL changes (for example, between staging and production).
 
-## 1. Build the Static Artifact (`./dist/`)
+## Build-Time Environment Variables
 
-With Node.js `>= 22.23.4`:
+| Variable                   | Required                    | Default                 | Description                                                                                                                                                                                     |
+| -------------------------- | --------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DRAKSPIRE_API_URL`        | Yes (for non-local deploys) | `http://localhost:8080` | Base URL of the companion **Drakspire API** backend (never point directly at Jira Cloud). Trailing slashes are trimmed automatically. Inlined into `./dist/_astro/*.js` during `npm run build`. |
+| `ASTRO_TELEMETRY_DISABLED` | No                          | —                       | Set to `1` in CI or restricted build environments to disable Astro CLI telemetry.                                                                                                               |
+| `XDG_CONFIG_HOME`          | No                          | —                       | Set to a writable directory such as `/tmp` when building inside read-only or ephemeral CI/container home directories.                                                                           |
+
+**Precedence order** (highest to lowest, per Astro/Vite):
+
+1. Shell environment variables passed to the build command (`DRAKSPIRE_API_URL=... npm run build`)
+2. `.env.production.local`
+3. `.env.production`
+4. `.env.local`
+5. `.env`
+6. Built-in fallback (`http://localhost:8080`)
+
+## 1. Compile `./dist/` with Build Variables
+
+All options require Node.js `>= 22.23.4`. The resulting `./dist/` folder contains only static HTML, CSS, SVG, fonts, and client island JavaScript—no Node.js server is required in production.
+
+### Option 1 — Inline Shell Variable (Recommended for CI/CD)
 
 ```bash
 npm ci
-PUBLIC_API_BASE_URL=https://drakspire-api.internal.example.com npm run build
+ASTRO_TELEMETRY_DISABLED=1 \
+  DRAKSPIRE_API_URL=https://drakspire-api.internal.example.com \
+  npm run build
 npm run health
 ```
 
-The resulting `./dist/` folder contains only static HTML, CSS, SVG, fonts, and client island JavaScript—no Node.js server is required in production.
+### Option 2 — Using `.env.production` (Local / Manual Builds)
+
+```bash
+cp .env.example .env.production
+# Edit .env.production and set:
+# DRAKSPIRE_API_URL=https://drakspire-api.internal.example.com
+
+npm ci
+npm run build
+npm run health
+```
+
+All `.env*` files except `.env.example` are gitignored, so environment-specific URLs stay out of Git history.
+
+### Option 3 — Using `Makefile`
+
+```bash
+DRAKSPIRE_API_URL=https://drakspire-api.internal.example.com make build
+make health
+```
+
+### Option 4 — Containerized Static Build (`--build-arg`)
+
+When packaging the static site into an Nginx image, pass `DRAKSPIRE_API_URL` as a Docker **build argument** (passing `-e DRAKSPIRE_API_URL=...` to `docker run` will **not** work because Nginx only serves static files):
+
+```dockerfile
+FROM node:24-alpine AS builder
+WORKDIR /src
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+
+ARG DRAKSPIRE_API_URL
+ENV ASTRO_TELEMETRY_DISABLED=1 \
+    DRAKSPIRE_API_URL=${DRAKSPIRE_API_URL}
+
+RUN npm run build && npm run health
+
+FROM nginx:alpine
+COPY --from=builder /src/dist /usr/share/nginx/html
+EXPOSE 80
+```
+
+```bash
+docker build \
+  --build-arg DRAKSPIRE_API_URL=https://drakspire-api.internal.example.com \
+  -t drakspire-web:prod .
+```
+
+### Verify the Compiled `./dist/` Artifact
+
+Before uploading `./dist/`, confirm your target backend URL was baked into the generated client bundle:
+
+```bash
+grep -rn "drakspire-api.internal.example.com" dist/_astro/
+```
+
+If that command returns no matches, the build fell back to `http://localhost:8080` and must be rebuilt with `DRAKSPIRE_API_URL` set.
 
 ## 2. Host `./dist/`
 
@@ -56,12 +136,13 @@ drakspire.internal.example.com {
 
 ### Option C — Object Storage / Static Hosts
 
-Upload the contents of `./dist/` to AWS S3 + CloudFront, Cloudflare Pages, Netlify, or an internal static hosting bucket. Configure the build command with `PUBLIC_API_BASE_URL` set to your deployed backend URL and publish directory `./dist/`.
+Upload the contents of `./dist/` to AWS S3 + CloudFront, Cloudflare Pages, Netlify, or an internal static hosting bucket. Configure the build command with `DRAKSPIRE_API_URL` set to your deployed backend URL and publish directory `./dist/`.
 
 ## 3. Pair with the Backend
 
 1. **Match `CORS_ALLOWED_ORIGIN` on the backend** to the exact scheme, domain, and non-standard port of the hosted frontend (e.g., `CORS_ALLOWED_ORIGIN=https://drakspire.internal.example.com`).
-2. **Match HTTPS schemes (mixed-content rule):** If the frontend is served over `https://`, `PUBLIC_API_BASE_URL` **must** also use `https://`. Modern browsers block HTTP API requests initiated from HTTPS pages.
+2. **Match HTTPS schemes (mixed-content rule):** If the frontend is served over `https://`, `DRAKSPIRE_API_URL` **must** also use `https://`. Modern browsers block HTTP API requests initiated from HTTPS pages.
+3. **Same-origin reverse proxy (optional):** If your reverse proxy routes `/api/*` on the frontend host directly to Drakspire API, build with `DRAKSPIRE_API_URL=https://drakspire.internal.example.com` so API calls stay same-origin and avoid cross-origin CORS preflights.
 
 ## 4. Access Control (Important Security Boundary)
 
@@ -76,7 +157,7 @@ For team deployments:
 
 | Symptom                                                             | Likely Cause                                                                | Fix                                                                                                                                                |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BACKEND_UNREACHABLE` showing `http://localhost:8080` in production | Built without setting `PUBLIC_API_BASE_URL`.                                | Rebuild `./dist/` with `PUBLIC_API_BASE_URL=https://<your-backend-url> npm run build`.                                                             |
+| `BACKEND_UNREACHABLE` showing `http://localhost:8080` in production | Built without setting `DRAKSPIRE_API_URL`.                                  | Rebuild `./dist/` with `DRAKSPIRE_API_URL=https://<your-backend-url> npm run build` and verify with `grep -rn "<your-backend-url>" dist/_astro/`.  |
 | `BACKEND_UNREACHABLE` even though backend `/api/health` works       | Backend `CORS_ALLOWED_ORIGIN` does not include the frontend's exact origin. | Add the exact frontend origin (scheme + host + optional port) to backend `CORS_ALLOWED_ORIGIN` and check backend logs for CORS rejection warnings. |
-| Browser console reports mixed content blocked                       | Frontend served via `https://` calling an `http://` backend URL.            | Terminate TLS on the backend (or reverse proxy) and rebuild with an `https://` `PUBLIC_API_BASE_URL`.                                              |
+| Browser console reports mixed content blocked                       | Frontend served via `https://` calling an `http://` backend URL.            | Terminate TLS on the backend (or reverse proxy) and rebuild with an `https://` `DRAKSPIRE_API_URL`.                                                |
 | Users still see an old UI or old backend URL after redeploy         | Browser cached `index.html`.                                                | Serve `index.html` with `Cache-Control: no-cache` and only mark hashed `/_astro/*` assets as `immutable`.                                          |

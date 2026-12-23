@@ -2,12 +2,13 @@
 
 This guide explains how to use **Drakspire Web** to pick your next Jira Cloud task without sifting through boards or guessing team quotas.
 
-## 1. Select Your Name
+## 1. Choose a Language & Select Your Name
 
 1. Open the web app URL provided by your team. No login screen is built into the app itself.
-2. Pick your name from the **Engineer** dropdown.
-3. The app remembers your last selection in your browser (`localStorage`), so future visits load your recommendation automatically.
-4. Click **Refresh** anytime after closing a task or picking up new work to re-query live Jira data.
+2. The root URL (`/`) automatically sends you to **English (`/en/`)** or **Spanish (`/es/`)** based on your browser language. You can switch anytime using the **EN | ES** toggle in the top header—your selected engineer is preserved via `localStorage`.
+3. Pick your name from the **Engineer** dropdown.
+4. The app remembers your last selection in your browser (`localStorage`), so future visits load your recommendation automatically.
+5. Click **Refresh** anytime after closing a task or picking up new work to re-query live Jira data.
 
 ## 2. Check Your Open Work (WIP Banner)
 
@@ -27,7 +28,7 @@ Below any open work banner, the main card highlights the single highest-priority
 
 - **Key & Summary:** Exact Jira issue key and title.
 - **Category & Filter:** The work category and saved Jira filter that produced this recommendation.
-- **Estimate:** Original estimate in hours. If the issue has no estimate in Jira, the badge notes that the configured default estimate was used.
+- **Estimate:** Original estimate in hours. If the issue has no estimate in Jira, the card displays a **Needs refinement** warning explaining that the configured default estimate is being used and the task may not be fully refined yet.
 - **Assignment badge:**
   - _Already assigned to you_ — the task is already assigned to your account and ready to pick up.
   - _Unassigned_ — nobody owns the task yet; open it in Jira to assign yourself and start work.
@@ -35,14 +36,14 @@ Below any open work banner, the main card highlights the single highest-priority
 
 ## 4. Preview the "Up Next" Queue
 
-Below the primary recommendation, the **Up Next** list shows up to **5** additional eligible tasks in strict evaluation order. These give you immediate visibility into what follows without pulling from quota-exhausted categories.
+Below the primary recommendation, the **Up Next** list shows up to **5** additional eligible tasks in strict evaluation order. These give you immediate visibility into what follows without pulling from quota-exhausted categories. Any queued task falling back to the default estimate is highlighted with a **Needs refinement** warning so unrefined items are easy to spot before picking them up.
 
 ## 5. Understand "How This Was Chosen"
 
 The decision transparency panel explains why a particular task was recommended (or why higher-priority work was skipped):
 
 - Categories are listed in priority order (`P1`, `P2`, ...).
-- Categories with a quota show a progress bar of **consumed hours / limit hours** (combining current in-progress tasks and tasks completed inside the active time window).
+- Categories with a quota show a progress bar of **consumed hours / limit hours** (combining current in-progress tasks and tasks completed inside the active time window), plus a collapsed **Quota breakdown** section you can expand to see each contributing task, its status, quota hours used, and actual logged time spent in Jira.
 - Category outcomes:
   - `selected` — the recommended task came from this category.
   - `quota_exhausted` — consumed hours met or exceeded the limit, so the category was skipped.

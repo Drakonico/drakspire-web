@@ -3,8 +3,13 @@ import path from "node:path";
 
 const DIST_DIR = path.resolve("dist");
 
-const REQUIRED_FILES = ["index.html", "favicon.svg"];
-const CONTENT_ROUTES = ["index.html"];
+const REQUIRED_FILES = [
+  "index.html",
+  "en/index.html",
+  "es/index.html",
+  "favicon.svg",
+];
+const CONTENT_ROUTES = ["en/index.html", "es/index.html"];
 const FORBIDDEN_SERVER_PATHS = ["_server_islands", "_actions", "server"];
 
 function walkFiles(dir, extension) {
