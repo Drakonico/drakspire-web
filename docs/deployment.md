@@ -8,17 +8,95 @@ Because this site builds with Astro `output: "static"`, **`PUBLIC_API_BASE_URL` 
 
 Rebuild `./dist/` whenever the backend API URL changes (for example, between staging and production).
 
-## 1. Build the Static Artifact (`./dist/`)
+## Build-Time Environment Variables
 
-With Node.js `>= 22.23.4`:
+| Variable                   | Required                    | Default                 | Description                                                                                                                                                                                     |
+| -------------------------- | --------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PUBLIC_API_BASE_URL`      | Yes (for non-local deploys) | `http://localhost:8080` | Base URL of the companion **Drakspire API** backend (never point directly at Jira Cloud). Trailing slashes are trimmed automatically. Inlined into `./dist/_astro/*.js` during `npm run build`. |
+| `ASTRO_TELEMETRY_DISABLED` | No                          | —                       | Set to `1` in CI or restricted build environments to disable Astro CLI telemetry.                                                                                                               |
+| `XDG_CONFIG_HOME`          | No                          | —                       | Set to a writable directory such as `/tmp` when building inside read-only or ephemeral CI/container home directories.                                                                           |
+
+**Precedence order** (highest to lowest, per Astro/Vite):
+
+1. Shell environment variables passed to the build command (`PUBLIC_API_BASE_URL=... npm run build`)
+2. `.env.production.local`
+3. `.env.production`
+4. `.env.local`
+5. `.env`
+6. Built-in fallback (`http://localhost:8080`)
+
+## 1. Compile `./dist/` with Build Variables
+
+All options require Node.js `>= 22.23.4`. The resulting `./dist/` folder contains only static HTML, CSS, SVG, fonts, and client island JavaScript—no Node.js server is required in production.
+
+### Option 1 — Inline Shell Variable (Recommended for CI/CD)
 
 ```bash
 npm ci
-PUBLIC_API_BASE_URL=https://drakspire-api.internal.example.com npm run build
+ASTRO_TELEMETRY_DISABLED=1 \
+  PUBLIC_API_BASE_URL=https://drakspire-api.internal.example.com \
+  npm run build
 npm run health
 ```
 
-The resulting `./dist/` folder contains only static HTML, CSS, SVG, fonts, and client island JavaScript—no Node.js server is required in production.
+### Option 2 — Using `.env.production` (Local / Manual Builds)
+
+```bash
+cp .env.example .env.production
+# Edit .env.production and set:
+# PUBLIC_API_BASE_URL=https://drakspire-api.internal.example.com
+
+npm ci
+npm run build
+npm run health
+```
+
+All `.env*` files except `.env.example` are gitignored, so environment-specific URLs stay out of Git history.
+
+### Option 3 — Using `Makefile`
+
+```bash
+PUBLIC_API_BASE_URL=https://drakspire-api.internal.example.com make build
+make health
+```
+
+### Option 4 — Containerized Static Build (`--build-arg`)
+
+When packaging the static site into an Nginx image, pass `PUBLIC_API_BASE_URL` as a Docker **build argument** (passing `-e PUBLIC_API_BASE_URL=...` to `docker run` will **not** work because Nginx only serves static files):
+
+```dockerfile
+FROM node:24-alpine AS builder
+WORKDIR /src
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+
+ARG PUBLIC_API_BASE_URL
+ENV ASTRO_TELEMETRY_DISABLED=1 \
+    PUBLIC_API_BASE_URL=${PUBLIC_API_BASE_URL}
+
+RUN npm run build && npm run health
+
+FROM nginx:alpine
+COPY --from=builder /src/dist /usr/share/nginx/html
+EXPOSE 80
+```
+
+```bash
+docker build \
+  --build-arg PUBLIC_API_BASE_URL=https://drakspire-api.internal.example.com \
+  -t drakspire-web:prod .
+```
+
+### Verify the Compiled `./dist/` Artifact
+
+Before uploading `./dist/`, confirm your target backend URL was baked into the generated client bundle:
+
+```bash
+grep -rn "drakspire-api.internal.example.com" dist/_astro/
+```
+
+If that command returns no matches, the build fell back to `http://localhost:8080` and must be rebuilt with `PUBLIC_API_BASE_URL` set.
 
 ## 2. Host `./dist/`
 
@@ -62,6 +140,7 @@ Upload the contents of `./dist/` to AWS S3 + CloudFront, Cloudflare Pages, Netli
 
 1. **Match `CORS_ALLOWED_ORIGIN` on the backend** to the exact scheme, domain, and non-standard port of the hosted frontend (e.g., `CORS_ALLOWED_ORIGIN=https://drakspire.internal.example.com`).
 2. **Match HTTPS schemes (mixed-content rule):** If the frontend is served over `https://`, `PUBLIC_API_BASE_URL` **must** also use `https://`. Modern browsers block HTTP API requests initiated from HTTPS pages.
+3. **Same-origin reverse proxy (optional):** If your reverse proxy routes `/api/*` on the frontend host directly to Drakspire API, build with `PUBLIC_API_BASE_URL=https://drakspire.internal.example.com` so API calls stay same-origin and avoid cross-origin CORS preflights.
 
 ## 4. Access Control (Important Security Boundary)
 
@@ -74,9 +153,9 @@ For team deployments:
 
 ## 5. Troubleshooting
 
-| Symptom                                                             | Likely Cause                                                                | Fix                                                                                                                                                |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BACKEND_UNREACHABLE` showing `http://localhost:8080` in production | Built without setting `PUBLIC_API_BASE_URL`.                                | Rebuild `./dist/` with `PUBLIC_API_BASE_URL=https://<your-backend-url> npm run build`.                                                             |
-| `BACKEND_UNREACHABLE` even though backend `/api/health` works       | Backend `CORS_ALLOWED_ORIGIN` does not include the frontend's exact origin. | Add the exact frontend origin (scheme + host + optional port) to backend `CORS_ALLOWED_ORIGIN` and check backend logs for CORS rejection warnings. |
-| Browser console reports mixed content blocked                       | Frontend served via `https://` calling an `http://` backend URL.            | Terminate TLS on the backend (or reverse proxy) and rebuild with an `https://` `PUBLIC_API_BASE_URL`.                                              |
-| Users still see an old UI or old backend URL after redeploy         | Browser cached `index.html`.                                                | Serve `index.html` with `Cache-Control: no-cache` and only mark hashed `/_astro/*` assets as `immutable`.                                          |
+| Symptom                                                             | Likely Cause                                                                | Fix                                                                                                                                                 |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BACKEND_UNREACHABLE` showing `http://localhost:8080` in production | Built without setting `PUBLIC_API_BASE_URL`.                                | Rebuild `./dist/` with `PUBLIC_API_BASE_URL=https://<your-backend-url> npm run build` and verify with `grep -rn "<your-backend-url>" dist/_astro/`. |
+| `BACKEND_UNREACHABLE` even though backend `/api/health` works       | Backend `CORS_ALLOWED_ORIGIN` does not include the frontend's exact origin. | Add the exact frontend origin (scheme + host + optional port) to backend `CORS_ALLOWED_ORIGIN` and check backend logs for CORS rejection warnings.  |
+| Browser console reports mixed content blocked                       | Frontend served via `https://` calling an `http://` backend URL.            | Terminate TLS on the backend (or reverse proxy) and rebuild with an `https://` `PUBLIC_API_BASE_URL`.                                               |
+| Users still see an old UI or old backend URL after redeploy         | Browser cached `index.html`.                                                | Serve `index.html` with `Cache-Control: no-cache` and only mark hashed `/_astro/*` assets as `immutable`.                                           |
