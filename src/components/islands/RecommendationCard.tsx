@@ -33,6 +33,25 @@ export default function RecommendationCard({
           >
             {isAssignedToUser ? "Already assigned to you" : "Unassigned"}
           </span>
+          {recommendation.estimate_is_default && (
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-accent-gold/45 bg-tint-gold px-3 py-1 text-xs font-medium text-accent-gold">
+              <svg
+                class="h-3.5 w-3.5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              Needs refinement
+            </span>
+          )}
         </div>
 
         <span class="font-mono text-xs tracking-wide text-ink-muted uppercase">
@@ -60,10 +79,16 @@ export default function RecommendationCard({
           <dt class="text-[11px] font-medium tracking-wider text-ink-muted uppercase">
             Estimate
           </dt>
-          <dd class="mt-1 flex flex-wrap items-baseline gap-1.5 font-mono text-sm font-medium text-ink">
+          <dd
+            class={`mt-1 flex flex-wrap items-baseline gap-1.5 font-mono text-sm font-medium ${
+              recommendation.estimate_is_default
+                ? "text-accent-gold"
+                : "text-ink"
+            }`}
+          >
             <span>{formatHours(recommendation.estimate_hours)}</span>
             {recommendation.estimate_is_default && (
-              <span class="font-sans text-[11px] font-normal text-ink-muted">
+              <span class="font-sans text-[11px] font-normal text-accent-gold/90">
                 (default)
               </span>
             )}
@@ -95,6 +120,36 @@ export default function RecommendationCard({
           </dd>
         </div>
       </dl>
+
+      {recommendation.estimate_is_default && (
+        <div
+          role="note"
+          class="mt-5 flex items-start gap-2.5 rounded-lg border border-accent-gold/45 bg-tint-gold px-3.5 py-2.5 text-xs text-accent-gold"
+        >
+          <svg
+            class="mt-0.5 h-4 w-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <p class="leading-relaxed">
+            No original estimate set in Jira (using default{" "}
+            <span class="font-mono font-medium">
+              {formatHours(recommendation.estimate_hours)}
+            </span>
+            ). This task has probably not been refined completely &mdash; verify
+            scope and estimate before picking it up.
+          </p>
+        </div>
+      )}
 
       <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
         <p class="text-xs text-ink-muted">

@@ -40,7 +40,9 @@ export default function UpcomingTasksList({ tasks }: UpcomingTasksListProps) {
           return (
             <li
               key={task.key}
-              class="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+              class={`flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between ${
+                task.estimate_is_default ? "bg-tint-gold/35" : ""
+              }`}
             >
               <div class="flex min-w-0 flex-1 items-start gap-3">
                 <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border-strong bg-surface font-mono text-[11px] font-medium text-ink-muted">
@@ -61,14 +63,39 @@ export default function UpcomingTasksList({ tasks }: UpcomingTasksListProps) {
                     >
                       {isAssignedToUser ? "Assigned to you" : "Unassigned"}
                     </span>
-                    <span class="font-mono text-xs text-ink-secondary">
+                    <span
+                      class={`font-mono text-xs ${
+                        task.estimate_is_default
+                          ? "font-medium text-accent-gold"
+                          : "text-ink-secondary"
+                      }`}
+                    >
                       {formatHours(task.estimate_hours)}
                       {task.estimate_is_default && (
-                        <span class="ml-1 font-sans text-[11px] text-ink-muted">
+                        <span class="ml-1 font-sans text-[11px] font-normal text-accent-gold/90">
                           (default)
                         </span>
                       )}
                     </span>
+                    {task.estimate_is_default && (
+                      <span class="inline-flex items-center gap-1 rounded-full border border-accent-gold/45 bg-tint-gold px-2 py-0.5 text-[11px] font-medium text-accent-gold">
+                        <svg
+                          class="h-3 w-3 shrink-0"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                        </svg>
+                        Needs refinement
+                      </span>
+                    )}
                     {task.status && (
                       <span class="rounded border border-border-strong bg-surface-raised px-2 py-0.5 text-[11px] text-ink-secondary">
                         {task.status}
@@ -88,6 +115,13 @@ export default function UpcomingTasksList({ tasks }: UpcomingTasksListProps) {
                     <span aria-hidden="true">&rarr;</span>
                     <span>{task.filter_name}</span>
                   </p>
+
+                  {task.estimate_is_default && (
+                    <p class="mt-1 text-xs text-accent-gold">
+                      Using default estimate &mdash; this task has probably not
+                      been refined completely.
+                    </p>
+                  )}
                 </div>
               </div>
 
