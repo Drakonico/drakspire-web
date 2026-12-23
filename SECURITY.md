@@ -15,7 +15,7 @@ We will acknowledge reports and coordinate a fix and disclosure timeline private
 ## Security Model
 
 - **No direct Jira access:** This static frontend never communicates with Jira Cloud and never handles Jira API tokens or credentials.
-- **Public build-time configuration only:** Only `PUBLIC_API_BASE_URL` is read at build time. Never introduce secret environment variables into this repository.
+- **Client-side build-time configuration only:** Only `DRAKSPIRE_API_URL` is read at build time via `astro:env/client` (never store secrets in it). Although its value is embedded in the browser bundle, the API itself can remain private behind your VPN or reverse proxy.
 - **Strict static output:** The production artifact (`./dist/`) contains only static HTML, CSS, SVG, fonts, and client island JS—no server runtime.
 - **Safe external links:** Every external `target="_blank"` link includes `rel="noopener noreferrer"` (verified automatically by `scripts/health-check.mjs`).
 - **Dependency notes:** Release/lint packages (`semantic-release`, `eslint`, etc.) are dev-only tools and are never bundled into `./dist/`.

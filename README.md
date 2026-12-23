@@ -28,7 +28,7 @@ make backend-mock-logs  # Stream logs from the mock backend container
 make backend-mock-down  # Stop and remove the mock backend container
 ```
 
-To connect to an already-running live or local backend instead, copy `.env.example` to `.env`, set `PUBLIC_API_BASE_URL` (default `http://localhost:8080`), and run `npm run dev`.
+To connect to an already-running live or local backend instead, copy `.env.example` to `.env`, set `DRAKSPIRE_API_URL` (default `http://localhost:8080`), and run `npm run dev`.
 
 ## Documentation
 

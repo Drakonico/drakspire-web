@@ -46,14 +46,14 @@ Preview the next release locally with `make release-dry-run`.
      ```bash
      make dev-mock
      ```
-   - **Without Docker (dual-repo workflow):** Start `make run-mock` (or `make run`) in `../backend`, then run `make dev` in this repository. The frontend serves at `http://127.0.0.1:4321` and connects to `PUBLIC_API_BASE_URL` (default `http://localhost:8080`).
+   - **Without Docker (dual-repo workflow):** Start `make run-mock` (or `make run`) in `../backend`, then run `make dev` in this repository. The frontend serves at `http://127.0.0.1:4321` and connects to `DRAKSPIRE_API_URL` (default `http://localhost:8080`).
 
 4. **Follow the static frontend guardrails:**
    - Keep `output: "static"` in `astro.config.mjs`. Do **not** add server adapters, `export const prerender = false`, Server Islands (`server:defer`), or Astro Actions.
    - Keep layout chrome (`.astro` components) static with zero client JavaScript; isolate runtime interactivity inside `src/components/islands/`.
    - Keep styling on Tailwind CSS v4 (`@tailwindcss/vite` + `@theme` in `src/styles/global.css`) without adding a legacy `tailwind.config.js`.
    - Self-hosted fonts in `src/styles/fonts.css` must keep `font-display: block` (enforced by `scripts/health-check.mjs`).
-   - Never call Jira Cloud directly from the browser; communicate only with the backend via `PUBLIC_API_BASE_URL`.
+   - Never call Jira Cloud directly from the browser; communicate only with the backend via `DRAKSPIRE_API_URL`.
    - Respect `prefers-reduced-motion: reduce` for animations and transitions, and include `rel="noopener noreferrer"` on every `target="_blank"` link.
 
 5. **Format and run the full verification suite:**

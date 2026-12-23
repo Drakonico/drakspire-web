@@ -1,6 +1,6 @@
 # Architecture
 
-This frontend is a strictly **static** Astro 7 + Tailwind CSS v4 + Preact Islands application (`output: "static"`). It has no server runtime and never contacts Jira Cloud directly—all data comes from the companion Go recommendation API via `PUBLIC_API_BASE_URL`.
+This frontend is a strictly **static** Astro 7 + Tailwind CSS v4 + Preact Islands application (`output: "static"`). It has no server runtime and never contacts Jira Cloud directly—all data comes from the companion Go recommendation API configured at build time via `DRAKSPIRE_API_URL` (`astro:env/client` schema in `astro.config.mjs`).
 
 For the backend's OpenAPI 3.1 contract, see `../backend/docs/openapi.yaml` (in the companion backend repository).
 
@@ -13,8 +13,8 @@ Browser
   │
   └── RecommendationWorkspace.tsx (Preact Client Island)
         ├── localStorage["drakspire_selected_account_id"]
-        ├── GET {PUBLIC_API_BASE_URL}/api/members
-        └── GET {PUBLIC_API_BASE_URL}/api/recommendation?accountId=<id>
+        ├── GET {DRAKSPIRE_API_URL}/api/members
+        └── GET {DRAKSPIRE_API_URL}/api/recommendation?accountId=<id>
               │
               ▼
          Go Backend API ──(read-only REST v3)──▶ Jira Cloud

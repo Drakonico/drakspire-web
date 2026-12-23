@@ -53,7 +53,7 @@ backend-mock-logs: ## Stream logs from the mock backend container
 	$(DOCKER) logs -f $(BACKEND_CONTAINER)
 
 dev-mock: backend-mock-up ## Start Docker mock backend and Astro dev server pointing to it
-	PUBLIC_API_BASE_URL=$(API_BASE_URL) $(NPM) run dev -- --host $(HOST) --port $(PORT)
+	DRAKSPIRE_API_URL=$(API_BASE_URL) $(NPM) run dev -- --host $(HOST) --port $(PORT)
 
 build: ## Build the static site into ./dist/
 	$(NPM) run build
@@ -62,7 +62,7 @@ preview: build ## Build and serve ./dist/ locally (override HOST/PORT as needed)
 	$(NPM) run preview -- --host $(HOST) --port $(PORT)
 
 preview-mock: backend-mock-up ## Start Docker mock backend, build static ./dist/, and serve it
-	PUBLIC_API_BASE_URL=$(API_BASE_URL) $(NPM) run build
+	DRAKSPIRE_API_URL=$(API_BASE_URL) $(NPM) run build
 	$(NPM) run health
 	$(NPM) run preview -- --host $(HOST) --port $(PORT)
 
