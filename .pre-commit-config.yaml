@@ -1,0 +1,42 @@
+default_stages: [pre-commit]
+fail_fast: true
+
+repos:
+  - repo: local
+    hooks:
+      - id: format-check
+        name: Check formatting (Prettier)
+        entry: npm run format:check
+        language: system
+        pass_filenames: false
+
+      - id: lint
+        name: Run ESLint
+        entry: npm run lint
+        language: system
+        pass_filenames: false
+
+      - id: astro-check
+        name: Run Astro type check
+        entry: npm run check
+        language: system
+        pass_filenames: false
+
+      - id: build
+        name: Build static site
+        entry: npm run build
+        language: system
+        pass_filenames: false
+
+      - id: health-check
+        name: Run static health checks
+        entry: npm run health
+        language: system
+        pass_filenames: false
+
+      - id: commitlint
+        name: Validate Conventional Commit message
+        entry: npx --no -- commitlint --edit
+        language: system
+        stages: [commit-msg]
+        always_run: true

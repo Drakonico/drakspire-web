@@ -1,0 +1,129 @@
+import type { Recommendation } from "../../lib/types";
+
+interface RecommendationCardProps {
+  recommendation: Recommendation;
+}
+
+function formatHours(hours: number): string {
+  return Number.isInteger(hours) ? `${hours}h` : `${hours.toFixed(1)}h`;
+}
+
+export default function RecommendationCard({
+  recommendation,
+}: RecommendationCardProps) {
+  const isAssignedToUser =
+    recommendation.assignment_status === "assigned_to_user";
+
+  return (
+    <article
+      aria-labelledby="recommended-task-heading"
+      class="panel-reveal rounded-xl border border-accent-cyan/40 bg-surface p-6 shadow-[0_0_0_1px_rgb(56_189_248_/_0.08)] sm:p-7"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded-full border border-accent-cyan/35 bg-tint-cyan px-3 py-1 font-mono text-xs font-medium text-accent-cyan">
+            {recommendation.key}
+          </span>
+          <span
+            class={`rounded-full border px-3 py-1 text-xs font-medium ${
+              isAssignedToUser
+                ? "border-status-emerald/40 bg-tint-emerald text-status-emerald"
+                : "border-accent-blue/45 bg-tint-blue text-ink-secondary"
+            }`}
+          >
+            {isAssignedToUser ? "Already assigned to you" : "Unassigned"}
+          </span>
+        </div>
+
+        <span class="font-mono text-xs tracking-wide text-ink-muted uppercase">
+          Recommended next task
+        </span>
+      </div>
+
+      <h2
+        id="recommended-task-heading"
+        class="mt-4 font-display text-2xl font-semibold tracking-tight text-ink sm:text-[1.65rem]"
+      >
+        {recommendation.summary}
+      </h2>
+
+      <p class="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-secondary">
+        <span>{recommendation.category_name}</span>
+        <span class="text-ink-muted" aria-hidden="true">
+          &rarr;
+        </span>
+        <span class="text-ink">{recommendation.filter_name}</span>
+      </p>
+
+      <dl class="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-5 sm:grid-cols-4">
+        <div>
+          <dt class="text-[11px] font-medium tracking-wider text-ink-muted uppercase">
+            Estimate
+          </dt>
+          <dd class="mt-1 flex flex-wrap items-baseline gap-1.5 font-mono text-sm font-medium text-ink">
+            <span>{formatHours(recommendation.estimate_hours)}</span>
+            {recommendation.estimate_is_default && (
+              <span class="font-sans text-[11px] font-normal text-ink-muted">
+                (default)
+              </span>
+            )}
+          </dd>
+        </div>
+
+        <div>
+          <dt class="text-[11px] font-medium tracking-wider text-ink-muted uppercase">
+            Status
+          </dt>
+          <dd class="mt-1 text-sm text-ink">{recommendation.status || "—"}</dd>
+        </div>
+
+        <div>
+          <dt class="text-[11px] font-medium tracking-wider text-ink-muted uppercase">
+            Priority
+          </dt>
+          <dd class="mt-1 text-sm text-ink">
+            {recommendation.priority || "—"}
+          </dd>
+        </div>
+
+        <div>
+          <dt class="text-[11px] font-medium tracking-wider text-ink-muted uppercase">
+            Type
+          </dt>
+          <dd class="mt-1 text-sm text-ink">
+            {recommendation.issue_type || "—"}
+          </dd>
+        </div>
+      </dl>
+
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
+        <p class="text-xs text-ink-muted">
+          Picked strictly from the saved Jira filter order.
+        </p>
+
+        <a
+          href={recommendation.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 py-2.5 text-sm font-semibold text-canvas transition-colors hover:bg-accent-cyan-hover"
+        >
+          Open {recommendation.key} in Jira
+          <svg
+            class="h-4 w-4"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path
+              d="M11 3h6v6m0-6-9 9M15 11v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+      </div>
+    </article>
+  );
+}

@@ -1,0 +1,58 @@
+---
+import "../styles/fonts.css";
+import "../styles/global.css";
+import spaceGrotesk600 from "@fontsource/space-grotesk/files/space-grotesk-latin-600-normal.woff2?url";
+import ibmPlexSans400 from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url";
+import ibmPlexMono400 from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "Drakspire — Task Recommendation for Jira | Drakland",
+  description = "Select your user to get the exact next task recommended from priority-ordered Jira Cloud filters and capacity quotas.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="preload"
+      href={spaceGrotesk600}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={ibmPlexSans400}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={ibmPlexMono400}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+  </head>
+  <body class="flex min-h-screen flex-col bg-canvas text-ink">
+    <Header />
+    <main class="mx-auto w-full max-w-[var(--container-site)] flex-1 px-5 py-10 sm:px-8 sm:py-12">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

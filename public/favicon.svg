@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="24 10 152 172" fill="none">
+  <defs>
+    <linearGradient id="cl" x1="100" y1="15" x2="80" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e8f7ff" />
+      <stop offset="55%" stop-color="#7fd2f7" />
+      <stop offset="100%" stop-color="#3fa8e6" />
+    </linearGradient>
+    <linearGradient id="cr" x1="100" y1="15" x2="120" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9ee0fb" />
+      <stop offset="55%" stop-color="#2c92d9" />
+      <stop offset="100%" stop-color="#19559b" />
+    </linearGradient>
+    <radialGradient id="gem" cx="50%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="32%" stop-color="#bae6fd" />
+      <stop offset="72%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#1d5fad" />
+    </radialGradient>
+  </defs>
+
+  <!-- Hexagonal shield frame -->
+  <polygon points="100,29 162,64 150,136 100,176 50,136 38,64" fill="#0b1526" stroke="#0b1526" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="100,29 40,65 48,70 100,39" fill="#f3d485" />
+  <polygon points="100,29 160,65 152,70 100,39" fill="#dfb151" />
+  <polygon points="40,65 51,135 58,130 48,70" fill="#e6bc61" />
+  <polygon points="160,65 149,135 142,130 152,70" fill="#be8728" />
+  <polygon points="51,135 100,174 100,164 58,130" fill="#d9a644" />
+  <polygon points="149,135 100,174 100,164 142,130" fill="#a8731e" />
+
+  <!-- Shield interior -->
+  <polygon points="100,39 152,70 142,130 100,164 58,130 48,70" fill="#102a56" stroke="#0b1526" stroke-width="2.2" stroke-linejoin="round" />
+  <polygon points="100,39 48,70 76,92 100,72" fill="#1b468a" />
+  <polygon points="100,39 152,70 124,92 100,72" fill="#153770" />
+  <polygon points="48,70 58,130 78,108 76,92" fill="#1d4d99" />
+  <polygon points="152,70 142,130 122,108 124,92" fill="#143266" />
+  <polygon points="58,130 100,164 88,136 74,122" fill="#2c8bd1" />
+  <polygon points="142,130 100,164 112,136 126,122" fill="#173e7c" />
+  <polygon points="74,122 100,164 126,122 100,114" fill="#133163" />
+
+  <!-- Ears -->
+  <polygon points="79,92 48,74 71,100" fill="#63c7f5" stroke="#0b1526" stroke-width="2.4" stroke-linejoin="round" />
+  <polygon points="79,92 48,74 74,95" fill="#d8f2ff" />
+  <polygon points="121,92 152,74 129,100" fill="#2f97dc" stroke="#0b1526" stroke-width="2.4" stroke-linejoin="round" />
+  <polygon points="121,92 152,74 126,95" fill="#7cd2f8" />
+
+  <!-- Horns -->
+  <polygon points="65,22 69,49 85,66 81,84 64,71 56,55" fill="#0b1526" stroke="#0b1526" stroke-width="2.8" stroke-linejoin="round" />
+  <polygon points="65,22 56,55 66,57" fill="#fbe7a6" />
+  <polygon points="65,22 69,49 66,57" fill="#f0c766" />
+  <polygon points="56,55 64,71 76,69 66,57" fill="#e6b754" />
+  <polygon points="66,57 76,69 85,66 69,49" fill="#c78e2d" />
+  <polygon points="64,71 81,84 85,66 76,69" fill="#a8731f" />
+
+  <polygon points="135,22 131,49 115,66 119,84 136,71 144,55" fill="#0b1526" stroke="#0b1526" stroke-width="2.8" stroke-linejoin="round" />
+  <polygon points="135,22 144,55 134,57" fill="#e9bd5d" />
+  <polygon points="135,22 131,49 134,57" fill="#f6d88a" />
+  <polygon points="144,55 136,71 124,69 134,57" fill="#c78e2d" />
+  <polygon points="134,57 124,69 115,66 131,49" fill="#e0ae49" />
+  <polygon points="136,71 119,84 115,66 124,69" fill="#9e6a19" />
+
+  <!-- Crown & forehead gem -->
+  <polygon points="100,15 121,62 100,56 79,62" fill="#0b1526" stroke="#0b1526" stroke-width="2.8" stroke-linejoin="round" />
+  <polygon points="100,15 79,62 100,56" fill="url(#cl)" />
+  <polygon points="100,15 121,62 100,56" fill="url(#cr)" />
+  <polygon points="100,56 80,62 72,88 89,84" fill="#cceeff" stroke="#0b1526" stroke-width="2.2" stroke-linejoin="round" />
+  <polygon points="100,56 120,62 128,88 111,84" fill="#5dc6f4" stroke="#0b1526" stroke-width="2.2" stroke-linejoin="round" />
+  <polygon points="100,56 112,80 100,101 88,80" fill="#e8bc60" stroke="#0b1526" stroke-width="2.4" stroke-linejoin="round" />
+  <polygon points="100,62 108,80 100,96 92,80" fill="url(#gem)" />
+
+  <!-- Jaw spikes, cheeks & fierce eyes -->
+  <polygon points="82,126 70,153 88,139" fill="#164282" stroke="#0b1526" stroke-width="2.4" stroke-linejoin="round" />
+  <polygon points="118,126 130,153 112,139" fill="#102f63" stroke="#0b1526" stroke-width="2.4" stroke-linejoin="round" />
+  <polygon points="81,99 59,112 75,116 92,115" fill="#e5f4ff" stroke="#0b1526" stroke-width="2.3" stroke-linejoin="round" />
+  <polygon points="75,116 92,115 88,134 78,126" fill="#46baf0" stroke="#0b1526" stroke-width="2.3" stroke-linejoin="round" />
+  <polygon points="119,99 141,112 125,116 108,115" fill="#9cdcf9" stroke="#0b1526" stroke-width="2.3" stroke-linejoin="round" />
+  <polygon points="125,116 108,115 112,134 122,126" fill="#2679bd" stroke="#0b1526" stroke-width="2.3" stroke-linejoin="round" />
+  <polygon points="77,94 94,104 91,117 81,113" fill="#081222" />
+  <polygon points="123,94 106,104 109,117 119,113" fill="#081222" />
+
+  <!-- Y-brow bridge & tapered snout -->
+  <polygon points="100,98 89,86 76,94 84,100 93,106 94,132 100,136 106,132 107,106 116,100 124,94 111,86" fill="#0b1526" stroke="#0b1526" stroke-width="2.6" stroke-linejoin="round" />
+  <polygon points="100,98 89,86 76,94 84,100 93,106 100,104" fill="#f7dd93" />
+  <polygon points="93,106 94,132 100,136 100,98" fill="#e6b856" />
+  <polygon points="100,98 111,86 124,94 116,100 107,106 100,104" fill="#dfa944" />
+  <polygon points="107,106 106,132 100,136 100,98" fill="#bc8426" />
+
+  <polygon points="100,127 113,134 112,148 100,160 88,148 87,134" fill="#0b1526" stroke="#0b1526" stroke-width="2.8" stroke-linejoin="round" />
+  <polygon points="100,127 87,134 88,148 100,146" fill="#f5d889" />
+  <polygon points="100,127 113,134 112,148 100,146" fill="#cc9534" />
+  <polygon points="88,148 100,160 100,146" fill="#d9a544" />
+  <polygon points="112,148 100,160 100,146" fill="#a6721e" />
+  <polygon points="91.5,137.5 97,142.5 94.5,146 90.5,142" fill="#0b1526" />
+  <polygon points="108.5,137.5 103,142.5 105.5,146 109.5,142" fill="#0b1526" />
+</svg>

@@ -1,0 +1,33 @@
+---
+import DraklandMark from "./DraklandMark.astro";
+---
+
+<header class="sticky top-0 z-40 border-b border-border bg-canvas/90 backdrop-blur-md">
+  <div class="mx-auto flex h-16 w-full max-w-[var(--container-site)] items-center justify-between gap-4 px-5 sm:px-8">
+    <a
+      href="/"
+      aria-label="Drakland home"
+      class="flex shrink-0 items-center gap-2.5 text-ink transition-colors hover:text-accent-cyan-hover"
+    >
+      <DraklandMark size="sm" idPrefix="header" />
+      <span class="font-display text-base font-semibold tracking-[-0.02em]">
+        Drakland
+      </span>
+      <span
+        class="hidden h-4 w-px bg-border-strong sm:inline-block"
+        aria-hidden="true"
+      ></span>
+      <span class="hidden text-xs text-ink-muted sm:inline">
+        Drakspire
+      </span>
+    </a>
+
+    <span class="inline-flex shrink-0 items-center gap-2 rounded-full border border-accent-gold/35 bg-tint-gold px-3 py-1 font-mono text-[11px] font-medium tracking-wide text-accent-gold uppercase">
+      <span
+        class="h-1.5 w-1.5 rounded-full bg-accent-gold"
+        aria-hidden="true"
+      ></span>
+      Read-only Jira
+    </span>
+  </div>
+</header>

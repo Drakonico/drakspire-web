@@ -1,0 +1,18 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import RecommendationWorkspace from "../components/islands/RecommendationWorkspace";
+---
+
+<BaseLayout>
+  <section class="mb-8 max-w-2xl">
+    <h1 class="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+      What should you pick up next?
+    </h1>
+    <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary sm:text-base">
+      Choose your name to see your open work and the single highest-priority
+      task available under the team's active quotas.
+    </p>
+  </section>
+
+  <RecommendationWorkspace client:load />
+</BaseLayout>

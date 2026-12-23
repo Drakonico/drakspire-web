@@ -1,0 +1,12 @@
+dist/
+.astro/
+node_modules/
+package-lock.json
+CHANGELOG.md
+LICENSE
+.agents/
+.impeccable/
+.vscode/
+AGENTS.md
+PRODUCT.md
+skills-lock.json
