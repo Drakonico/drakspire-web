@@ -1,3 +1,10 @@
+## [0.2.0-snapshot.2](https://github.com/Drakonico/drakspire-web/compare/v0.2.0-snapshot.1...v0.2.0-snapshot.2) (2026-12-23)
+
+### Features
+
+* **ui:** add expandable quota breakdown and workflow status coloring ([e244894](https://github.com/Drakonico/drakspire-web/commit/e2448948cd265c408f536531a3c8e63520375b8b))
+* **ui:** warn when recommended or upcoming tasks use default estimates ([93ddeae](https://github.com/Drakonico/drakspire-web/commit/93ddeae60b4901c0712cc47be1f98e0e99abd951))
+
 ## [0.2.0-snapshot.1](https://github.com/Drakonico/drakspire-web/compare/v0.1.0...v0.2.0-snapshot.1) (2026-12-23)
 
 ### Features
