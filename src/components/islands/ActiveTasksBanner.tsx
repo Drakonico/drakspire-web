@@ -67,7 +67,7 @@ export default function ActiveTasksBanner({ tasks }: ActiveTasksBannerProps) {
                       : ""}
                   </span>
                 )}
-                <span class="rounded border border-border-strong bg-surface-raised px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
+                <span class="rounded border border-accent-blue/50 bg-tint-blue px-2 py-0.5 text-[11px] font-medium text-accent-cyan">
                   {task.status}
                 </span>
                 {task.priority && (

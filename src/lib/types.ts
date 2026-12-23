@@ -54,6 +54,20 @@ export interface CategoryFilterLink {
   outcome?: FilterOutcome;
 }
 
+export type StatusCategory = "in_progress" | "done";
+
+export interface QuotaIssue {
+  key: string;
+  summary: string;
+  status: string;
+  status_category?: StatusCategory;
+  url: string;
+  filter_name?: string;
+  quota_hours: number;
+  estimate_is_default: boolean;
+  time_spent_hours: number | null;
+}
+
 export interface CategoryEvaluation {
   category_id: string;
   category_name: string;
@@ -64,6 +78,7 @@ export interface CategoryEvaluation {
   is_exhausted: boolean;
   outcome: CategoryOutcome;
   filters?: CategoryFilterLink[];
+  quota_issues?: QuotaIssue[];
 }
 
 export type RecommendationStatus = "recommended" | "empty_backlog";
