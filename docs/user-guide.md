@@ -2,12 +2,13 @@
 
 This guide explains how to use **Drakspire Web** to pick your next Jira Cloud task without sifting through boards or guessing team quotas.
 
-## 1. Select Your Name
+## 1. Choose a Language & Select Your Name
 
 1. Open the web app URL provided by your team. No login screen is built into the app itself.
-2. Pick your name from the **Engineer** dropdown.
-3. The app remembers your last selection in your browser (`localStorage`), so future visits load your recommendation automatically.
-4. Click **Refresh** anytime after closing a task or picking up new work to re-query live Jira data.
+2. The root URL (`/`) automatically sends you to **English (`/en/`)** or **Spanish (`/es/`)** based on your browser language. You can switch anytime using the **EN | ES** toggle in the top header—your selected engineer is preserved via `localStorage`.
+3. Pick your name from the **Engineer** dropdown.
+4. The app remembers your last selection in your browser (`localStorage`), so future visits load your recommendation automatically.
+5. Click **Refresh** anytime after closing a task or picking up new work to re-query live Jira data.
 
 ## 2. Check Your Open Work (WIP Banner)
 
