@@ -1,3 +1,9 @@
+## [0.2.0-snapshot.3](https://github.com/Drakonico/drakspire-web/compare/v0.2.0-snapshot.2...v0.2.0-snapshot.3) (2026-12-23)
+
+### Features
+
+* **i18n:** add English and Spanish localization with Drakspire brand lockup ([e5f0e99](https://github.com/Drakonico/drakspire-web/commit/e5f0e9926ce2d4b210609b9c980f548b940b21c2))
+
 ## [0.2.0-snapshot.2](https://github.com/Drakonico/drakspire-web/compare/v0.2.0-snapshot.1...v0.2.0-snapshot.2) (2026-12-23)
 
 ### Features
