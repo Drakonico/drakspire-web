@@ -1,3 +1,9 @@
+## [0.3.0-snapshot.2](https://github.com/Drakonico/drakspire-web/compare/v0.3.0-snapshot.1...v0.3.0-snapshot.2) (2026-12-29)
+
+### Bug Fixes
+
+* **ui:** inline CSS and favicon into static error pages ([658f626](https://github.com/Drakonico/drakspire-web/commit/658f62677f26a30f87d3d416360433b3b094ff68))
+
 ## [0.3.0-snapshot.1](https://github.com/Drakonico/drakspire-web/compare/v0.2.0...v0.3.0-snapshot.1) (2026-12-29)
 
 ### Features
