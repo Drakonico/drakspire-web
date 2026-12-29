@@ -134,23 +134,19 @@ for (const file of htmlFiles) {
         `Error page dist/${relFile} must not reference backend API URLs or paths.`,
       );
     }
-  }
-
-  if (ERROR_PAGES.includes(normalizedRel)) {
-    if (/<script\b/i.test(html)) {
-      errors.push(`Error page dist/${relFile} must not include <script> tags.`);
-    }
-    if (/<astro-island\b/i.test(html)) {
-      errors.push(`Error page dist/${relFile} must not include Astro islands.`);
-    }
-    if (/<meta\b[^>]*\bname=["']generator["']/i.test(html)) {
+    if (/<link\b[^>]*\brel=["']stylesheet["']/i.test(html)) {
       errors.push(
-        `Error page dist/${relFile} must not expose <meta name="generator">.`,
+        `Error page dist/${relFile} must not load external stylesheets.`,
       );
     }
-    if (/\/api\/|localhost:8080/i.test(html)) {
+    if (/\/_astro\//i.test(html)) {
       errors.push(
-        `Error page dist/${relFile} must not reference backend API URLs or paths.`,
+        `Error page dist/${relFile} must be self-contained with no /_astro/ references.`,
+      );
+    }
+    if (!/<style\b[^>]*>/i.test(html)) {
+      errors.push(
+        `Error page dist/${relFile} must include inline <style> rules.`,
       );
     }
   }

@@ -142,7 +142,7 @@ drakspire.internal.example.com {
 
 Upload the contents of `./dist/` to AWS S3 + CloudFront, Cloudflare Pages, Netlify, or an internal static hosting bucket. Configure the build command with `DRAKSPIRE_API_URL` set to your deployed backend URL and publish directory `./dist/`.
 
-The build outputs standalone, zero-JavaScript static error pages that make no backend calls and expose no internal details:
+The build outputs standalone, self-contained, zero-JavaScript static error pages (inline CSS + inline SVG, zero external asset requests) that make no backend calls and expose no internal details:
 
 - `/403.html` — HTTP `403` (Access denied)
 - `/404.html` — HTTP `404` (Page not found)
