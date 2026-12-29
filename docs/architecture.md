@@ -35,6 +35,10 @@ Browser
 | `src/pages/index.astro`              | Root redirect page detecting `navigator.language` with a static fallback language picker (`/en/` and `/es/`).     |
 | `src/pages/en/index.astro`           | English static workspace route (`/en/`).                                                                          |
 | `src/pages/es/index.astro`           | Spanish static workspace route (`/es/`).                                                                          |
+| `src/components/ErrorPage.astro`     | Minimal, zero-JS, no-leak static error layout shared by `403.html`, `404.html`, and `50x.html`.                   |
+| `src/pages/403.astro`                | Static `403.html` Access Denied page (emitted via `build.format: "preserve"`).                                    |
+| `src/pages/404.astro`                | Static `404.html` Page Not Found page.                                                                            |
+| `src/pages/50x.astro`                | Shared static `50x.html` page for HTTP `500`, `503`, and `504` responses.                                         |
 
 ### Interactive Client Island (`src/components/islands/`)
 
@@ -84,3 +88,4 @@ To add a new locale (for example, `fr`):
 - Verifies internal asset and route links resolve inside `./dist/`.
 - Confirms CSS bundles preserve `font-display: block`.
 - Checks external `target="_blank"` links include `rel="noopener noreferrer"`.
+- Verifies static error pages (`403.html`, `404.html`, `50x.html`) contain zero `<script>` tags, zero Astro islands, zero `<meta name="generator">` tags, and no backend API URLs or `/api/` paths.

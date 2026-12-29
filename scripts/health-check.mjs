@@ -7,9 +7,19 @@ const REQUIRED_FILES = [
   "index.html",
   "en/index.html",
   "es/index.html",
+  "403.html",
+  "404.html",
+  "50x.html",
   "favicon.svg",
 ];
-const CONTENT_ROUTES = ["en/index.html", "es/index.html"];
+const CONTENT_ROUTES = [
+  "en/index.html",
+  "es/index.html",
+  "403.html",
+  "404.html",
+  "50x.html",
+];
+const ERROR_PAGES = ["403.html", "404.html", "50x.html"];
 const FORBIDDEN_SERVER_PATHS = ["_server_islands", "_actions", "server"];
 
 function walkFiles(dir, extension) {
@@ -100,9 +110,48 @@ for (const file of htmlFiles) {
     errors.push(`Missing or empty <title> in dist/${relFile}`);
   }
 
-  if (CONTENT_ROUTES.includes(relFile.replace(/\\/g, "/"))) {
+  const normalizedRel = relFile.replace(/\\/g, "/");
+  if (CONTENT_ROUTES.includes(normalizedRel)) {
     if (!/<meta\b[^>]*\bname=["']description["'][^>]*>/i.test(html)) {
       errors.push(`Missing <meta name="description"> in dist/${relFile}`);
+    }
+  }
+
+  if (ERROR_PAGES.includes(normalizedRel)) {
+    if (/<script\b/i.test(html)) {
+      errors.push(`Error page dist/${relFile} must not include <script> tags.`);
+    }
+    if (/<astro-island\b/i.test(html)) {
+      errors.push(`Error page dist/${relFile} must not include Astro islands.`);
+    }
+    if (/<meta\b[^>]*\bname=["']generator["']/i.test(html)) {
+      errors.push(
+        `Error page dist/${relFile} must not expose <meta name="generator">.`,
+      );
+    }
+    if (/\/api\/|localhost:8080/i.test(html)) {
+      errors.push(
+        `Error page dist/${relFile} must not reference backend API URLs or paths.`,
+      );
+    }
+  }
+
+  if (ERROR_PAGES.includes(normalizedRel)) {
+    if (/<script\b/i.test(html)) {
+      errors.push(`Error page dist/${relFile} must not include <script> tags.`);
+    }
+    if (/<astro-island\b/i.test(html)) {
+      errors.push(`Error page dist/${relFile} must not include Astro islands.`);
+    }
+    if (/<meta\b[^>]*\bname=["']generator["']/i.test(html)) {
+      errors.push(
+        `Error page dist/${relFile} must not expose <meta name="generator">.`,
+      );
+    }
+    if (/\/api\/|localhost:8080/i.test(html)) {
+      errors.push(
+        `Error page dist/${relFile} must not reference backend API URLs or paths.`,
+      );
     }
   }
 

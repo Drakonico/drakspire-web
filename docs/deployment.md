@@ -113,6 +113,10 @@ server {
     root /usr/share/nginx/html;
     index index.html;
 
+    error_page 403 /403.html;
+    error_page 404 /404.html;
+    error_page 500 503 504 /50x.html;
+
     location /_astro/ {
         add_header Cache-Control "public, max-age=31536000, immutable";
     }
@@ -137,6 +141,18 @@ drakspire.internal.example.com {
 ### Option C — Object Storage / Static Hosts
 
 Upload the contents of `./dist/` to AWS S3 + CloudFront, Cloudflare Pages, Netlify, or an internal static hosting bucket. Configure the build command with `DRAKSPIRE_API_URL` set to your deployed backend URL and publish directory `./dist/`.
+
+The build outputs standalone, zero-JavaScript static error pages that make no backend calls and expose no internal details:
+
+- `/403.html` — HTTP `403` (Access denied)
+- `/404.html` — HTTP `404` (Page not found)
+- `/50x.html` — HTTP `500`, `503`, `504` (Service unavailable)
+
+**AWS CloudFront + S3 (OAC) notes:**
+
+- Do **not** attach the `AllViewer` Origin Request Policy to an S3 REST origin (forwarding the browser `Host` header causes S3 `403` errors); leave it unset or use `CORS-S3Origin`.
+- Attach a `viewer-request` CloudFront Function (`cloudfront-js-2.0`) to resolve clean subdirectory paths (`/en/` → `/en/index.html`, `/es/` → `/es/index.html`).
+- Map Custom Error Responses to `/403.html`, `/404.html`, and `/50x.html` (never to root `/index.html`, which causes a redirect loop).
 
 ## 3. Pair with the Backend
 

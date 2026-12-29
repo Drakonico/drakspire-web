@@ -5,6 +5,9 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   output: "static",
+  build: {
+    format: "preserve",
+  },
   i18n: {
     defaultLocale: "en",
     locales: ["en", "es"],
