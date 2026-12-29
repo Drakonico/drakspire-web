@@ -1,3 +1,9 @@
+## [0.3.0-snapshot.1](https://github.com/Drakonico/drakspire-web/compare/v0.2.0...v0.3.0-snapshot.1) (2026-12-29)
+
+### Features
+
+* **ui:** add static zero-JS 403, 404, and 50x error pages ([0863177](https://github.com/Drakonico/drakspire-web/commit/0863177b9730e39627e0ee8813ec11e99bd61ae5))
+
 ## [0.2.0](https://github.com/Drakonico/drakspire-web/compare/v0.1.0...v0.2.0) (2026-12-23)
 
 ### Features
